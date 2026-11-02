@@ -247,13 +247,14 @@ jobs:
   interop:
     name: Cross-language compatibility
     needs: validate-test
-    uses: BCBP-SOLUTIONS-FZC-LLC/platform-interop-tests/.github/workflows/interop.yml@5475fcdd4ec3676253f0c7171bc378a2231bd4a9 # main 2026-10-02 (platform-interop-tests#3 + #4: module-path-aware go-probe + private module fetch)
+    uses: BCBP-SOLUTIONS-FZC-LLC/platform-interop-tests/.github/workflows/interop.yml@93e348183692fc684c6fbe719679d79ac28e291a # main 2026-10-30 (platform-interop-tests#9: pair 4, frontend SDK ts-probe; checks out platform-reactcommon)
     with:
-      # This repo's own PR/branch ref; the other five default to their main branch (see
+      # This repo's own PR/branch ref; the other six default to their main branch (see
       # platform-interop-tests/README.md for why).
       platform_gincommon_ref: ${{ github.head_ref || github.ref_name }}
     secrets:
-      # Requires a secret with read access across all six libraries. This org uses
+      # Requires a secret with read access across all seven libraries (platform-reactcommon
+      # too, since pair 4). This org uses
       # GO_PRIVATE_TOKEN (already defined) for that; interop.yml's own input is
       # still named `gh_private_token` per its workflow_call contract.
       gh_private_token: ${{ secrets.GO_PRIVATE_TOKEN }}
