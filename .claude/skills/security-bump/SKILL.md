@@ -11,7 +11,7 @@ Arguments: `$ARGUMENTS` (both optional).
 
 ## 1. Collect the findings
 
-- If you were given a run id: `gh run view <id> --log-failed | grep -E "Vulnerability #|Fixed in|Found in|│ .* │ (CVE|GO)-"`. Otherwise run both scanners locally: `make vuln-check`, and Trivy on a fresh image if Docker is available (`docker build -t gincommon-scan . && trivy image --severity CRITICAL,HIGH,UNKNOWN --ignore-unfixed gincommon-scan`).
+- If you were given a run id: `gh run view <id> --log-failed | grep -E "Vulnerability #|Fixed in|Found in|│ .* │ (CVE|GO)-"`. Otherwise run both scanners locally: `make vuln-check` (Go code), and `make trivy` (needs Docker; it builds the image and scans it with CI's Trivy version and settings, covering alpine packages and the binary's modules).
 - Sort each finding into one of three groups:
   - **stdlib** (`net/http@go1.26.x`, `stdlib` in Trivy): needs the Go version that fixes it.
   - **module** (`golang.org/x/...`, any `go.mod` dependency): needs a version bump.
@@ -40,9 +40,10 @@ Arguments: `$ARGUMENTS` (both optional).
 ```bash
 make vuln-check
 make ci              # fmt, tidy, vet, lint, metrics-lint, race + coverage (≥ 98%), build
-make test-smoke-image   # if docker is available: image size gate + /health + /metrics
+make trivy           # CI's image CVE gate (needs docker); the pre-push hook runs it too
+make test-smoke-image   # image size gate + /health + /metrics; needs docker and GNU timeout (macOS: brew install coreutils), else leave it to CI
 ```
-Re-run Trivy on the new image if possible. Every finding from step 1 should be gone. Anything that remains needs a fix that doesn't exist yet: tell the user, and don't add an ignore without asking.
+Every finding from step 1 should be gone. Anything that remains needs a fix that doesn't exist yet: tell the user, and don't add an ignore without asking.
 
 ## 5. CHANGELOG, commit, PR (commit/push only when the user asks)
 
