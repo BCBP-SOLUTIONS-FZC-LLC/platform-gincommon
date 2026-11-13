@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM golang:1.26.10-alpine@sha256:9ce231b28998b32e116927c61aa5c406183061d4f3f2d61b292c88e7f6bdf7ca AS builder
+FROM golang:1.26.11-alpine@sha256:ae52b5bc6ed045a9ed26ab03dc19327a802a9cc9aa8b27ed57f5c6b60579b0bb AS builder
 
 WORKDIR /src
 
@@ -22,7 +22,7 @@ RUN mkdir -p /out && \
 # TODO: alpine 3.21 reaches end of support around Nov 2026 — move to a current
 # alpine release and re-pin with `make pin-base-images` (Dependabot version
 # updates are disabled, so this is manual).
-FROM alpine:3.21@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
 
 # --upgrade pulls patched packages from the 3.21 repo even when the pinned base
 # digest predates the fix. Re-pinning the base image supersedes this.
