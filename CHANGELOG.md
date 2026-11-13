@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-11-13
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (one new `domain` value, `llm`) plus security fixes (toolchain go1.26.11, `golang.org/x/crypto` v0.59.0, re-pinned base images). Nothing changes for existing services; consumers should build with go1.26.11.
+
 ### Security
 
 - **Go toolchain `go1.26.11`** (`toolchain` in `go.mod`, `golang:1.26.11-alpine` builder): fixes GO-2026-6859 / CVE-2026-97054 in `net/http` (`MaxBytesReader` on HTTP/1 servers), which govulncheck reports as reachable from library code (`gincommon.ShouldBindJSON`, `gincommon.PropagateIdentityHeaders`, `problem.FromResponse`, `obsregistry.Default`). Consumers should build with go1.26.11; the `go 1.26.0` directive is unchanged.
