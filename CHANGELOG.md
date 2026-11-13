@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`golang.org/x/crypto` v0.58.0 → v0.59.0** (indirect, via `go-playground/validator`): GO-2026-5932. `x/mod`, `x/sync`, `x/sys`, `x/text` and `x/tools` move with it (indirect).
 - **Base images re-pinned** (`make pin-base-images`): `alpine:3.21` (3.21.10) ships zlib 1.3.2-r1, fixing CVE-2026-85091 (HIGH) in the demo runtime image.
 
+### Changed
+
+- **Registry: `llm` added to the approved `domain` label vocabulary** (`internal/obsregistry/registry.json`). LLM platform services (first: the retrieval and generation service) identify with `domain="llm"`; their Tier 3 metrics are `llm_<service>_*` (e.g. `llm_retrieval_generation_*`). Until this ships, such a service panics at startup with metrics enabled (gincommon) or must run with `ENABLE_METRICS=false` (platform-fastapicommon, which vendors this registry). Additive, like `bff` and `portal`: a domain does not have to be a business line. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
+
 ## [2.3.0] - 2026-10-30
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (one new `domain` value). Nothing changes for existing services.
