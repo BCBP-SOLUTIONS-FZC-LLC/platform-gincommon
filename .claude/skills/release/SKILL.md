@@ -39,9 +39,12 @@ Commit `chore(release): vX.Y.Z` with a body like `Moves <entries> (#PRs) from [U
 
 ```bash
 git switch main && git pull --ff-only
-git log -1 --oneline        # must be the merged chore(release) commit
-git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z
+git log --oneline -5        # find the merged chore(release) commit
+git diff --stat <release-sha> HEAD -- internal pkg cmd go.mod go.sum   # if main moved on: tooling only?
+git tag -a vX.Y.Z -m "vX.Y.Z" <release-sha> && git push origin vX.Y.Z
 ```
+
+Tag the merged `chore(release)` commit by its SHA, so the tag matches its CHANGELOG section even if tooling PRs merged after it (as with v2.4.0). If library code changed after it, stop and ask the user: that code is not in the CHANGELOG section. The pre-push hook runs `make trivy` before the tag push goes out (a few minutes on a cold cache); let it run, since it's a last check of the image, or skip it with `SKIP_TRIVY=1`.
 
 `verify-release-tag.sh` refuses a tag that isn't on HEAD of the checkout or isn't reachable from `origin/main`. Never tag a branch. If the release workflow is started manually, it must be from `main` or the tag.
 
