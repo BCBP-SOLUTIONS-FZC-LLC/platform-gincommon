@@ -184,6 +184,7 @@ platform-gincommon/
 ├── docker/                               # Local otel-collector, Tempo, Prometheus (+ rules, promtool tests), Loki, Promtail, Grafana config
 ├── .github/                              # Workflows, shellcheck-clean scripts, dependabot config (disabled)
 ├── .githooks/pre-commit                  # tidy (fails on drift) + fmt-check + lint + metrics-lint registry/inventory drift
+├── .githooks/pre-push                    # make trivy (CI's image CVE gate); SKIP_TRIVY=1 or --no-verify to skip
 └── test/                                 # unit/, integration/, e2e/, smoke/, fixtures/, testenv/
 ```
 
@@ -646,7 +647,7 @@ v1.4.0 breaks the v1.x API as a [recorded exception](VERSIONING.md#recorded-exce
 ```bash
 git clone https://github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon
 cd platform-gincommon
-make setup       # copies .env-example → .env and installs .githooks/pre-commit (run once)
+make setup       # copies .env-example → .env and installs .githooks/pre-commit and pre-push (run once)
 make tidy        # go mod tidy
 make test        # unit + integration + e2e — no Docker needed
 make run         # demo server on :8080 (/health, /metrics, /panic in dev)
@@ -656,7 +657,7 @@ make run         # demo server on :8080 (/health, /metrics, /panic in dev)
 
 | Command | Description |
 |---|---|
-| `make setup` / `make install-hooks` | `.env` from `.env-example`; install the pre-commit hook |
+| `make setup` / `make install-hooks` | `.env` from `.env-example`; install the pre-commit and pre-push (Trivy) hooks |
 | `make tidy` / `make fmt` / `make fmt-check` / `make vet` | Go basics; `fmt-check` mirrors CI and modifies nothing |
 | `make lint` | `golangci-lint config verify` + `golangci-lint` (v2 config) |
 | `make metrics-lint` | Observability standard: registry self-check, rule references, `promtool check/test rules`, inventory drift |
@@ -669,6 +670,7 @@ make run         # demo server on :8080 (/health, /metrics, /panic in dev)
 | `make test-smoke` | Smoke tests (in-process, or a live server at `SMOKE_BASE_URL`) |
 | `make test-smoke-image` | CI's image smoke gate locally (docker + GNU timeout) |
 | `make vuln-check` | `govulncheck` on `internal/` + `pkg/` |
+| `make trivy` | CI's Trivy image gate locally: builds the demo image and scans it (CRITICAL/HIGH/UNKNOWN, fixed only; needs docker) |
 | `make mod-verify` | `go mod verify` |
 | `make build` | `bin/platform-gincommon` (demo) + `bin/metricslint`; verifies library packages compile |
 | `make run` | Run the demo server |
