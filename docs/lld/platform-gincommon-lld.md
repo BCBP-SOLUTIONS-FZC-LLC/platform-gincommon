@@ -6,8 +6,8 @@
 |---|---|
 | Document type | Low-Level Design (LLD) |
 | Component | `platform-gincommon` (shared Gin HTTP + gRPC transport and observability library) |
-| Go module | `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2` (`go 1.26.0`, `toolchain go1.26.10`) |
-| Status | `v2.1.0` released 2026-10-21: RFC 9457 extension members on problems (additive), toolchain go1.26.10 |
+| Go module | `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2` (`go 1.26.0`, `toolchain go1.26.11`) |
+| Status | `v2.4.0` released 2026-11-13: `llm` domain (additive), toolchain go1.26.11 and dependency/base-image security fixes |
 | Previous release | `v2.0.0` (2026-10-16). All 11 IAM services pin `/v2` `v2.0.0` (§18.1) |
 | Governing standard | Enterprise Platform Observability Standard ([`docs/observability/README.md`](../observability/README.md)) |
 | Base HLD | IAM HLD — shared library dependencies (§15.4), Clean Architecture layout (§15.3) |
@@ -213,7 +213,7 @@ require (
 )
 ```
 
-The `go 1.26.0` directive (with `toolchain go1.26.10`) keeps consumers on any Go 1.26.x; CI builds with 1.26.10 via `setup-go`'s `go-version-file`. golangci-lint is a `go tool` dependency. `golang.org/x/net` (indirect, via gRPC/OTLP) is held at v0.60.0 and the toolchain at 1.26.10 for the 2026-10 `net/http` / HTTP/2 / `crypto/tls` advisories (GO-2026-6603 … -6617, fixed in 1.26.9) and `crypto/x509` (GO-2026-6809, fixed in 1.26.10); `make vuln-check` and CI's govulncheck gate on them.
+The `go 1.26.0` directive (with `toolchain go1.26.11`) keeps consumers on any Go 1.26.x; CI builds with 1.26.11 via `setup-go`'s `go-version-file`. golangci-lint is a `go tool` dependency. `golang.org/x/net` (indirect, via gRPC/OTLP) is held at v0.60.0 and the toolchain at 1.26.11 for the 2026-10 `net/http` / HTTP/2 / `crypto/tls` advisories (GO-2026-6603 … -6617, fixed in 1.26.9) and `crypto/x509` (GO-2026-6809, fixed in 1.26.10) and `net/http` (GO-2026-6859, fixed in 1.26.11); `make vuln-check` and CI's govulncheck gate on them.
 
 ### 3.2 Dependency rules
 
@@ -307,7 +307,7 @@ Key label vocabularies:
 
 | Label | Rule |
 |---|---|
-| `domain` | `iam`, `workflow`, `billing`, `tender_management`, `notifications`, `documents`, `bff`, `portal` |
+| `domain` | `iam`, `workflow`, `billing`, `tender_management`, `notifications`, `documents`, `bff`, `portal`, `llm` |
 | `environment` | `local`, `dev`, `test`, `staging`, `prod` (no aliases — `production` is rejected) |
 | `service` | `^[a-z][a-z0-9_-]{0,62}$` |
 | `version` | `^[0-9A-Za-z][0-9A-Za-z._+-]{0,63}$`, only on build-info metrics |
@@ -1042,7 +1042,7 @@ Boolean `OTEL_*` values are case-insensitive (`true`/`1`/`yes`, `false`/`0`/`no`
 
 ### 13.2 Demo image
 
-Two-stage `Dockerfile`: digest-pinned `golang:1.26.10-alpine` builder; digest-pinned `alpine:3.21` runtime; `USER nobody`; `EXPOSE 8080`; `HEALTHCHECK` on `/health`. Pins are verified against `.docker-digests` in CI. The smoke gate requires an image of at most 60 MB, a non-zero exit with the registry error on an invalid `OBSERVABILITY_DOMAIN`, and `/health` + `/metrics` with identity labels.
+Two-stage `Dockerfile`: digest-pinned `golang:1.26.11-alpine` builder; digest-pinned `alpine:3.21` runtime; `USER nobody`; `EXPOSE 8080`; `HEALTHCHECK` on `/health`. Pins are verified against `.docker-digests` in CI. The smoke gate requires an image of at most 60 MB, a non-zero exit with the registry error on an invalid `OBSERVABILITY_DOMAIN`, and `/health` + `/metrics` with identity labels.
 
 ### 13.3 Compatibility and release gates
 

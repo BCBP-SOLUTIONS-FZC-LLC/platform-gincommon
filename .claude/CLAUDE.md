@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-`platform-gincommon` is a **private Go shared library** (module: `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2` since v2.0.0, `go 1.26.0` directive with `toolchain go1.26.10`) that provides reusable Gin HTTP and gRPC middleware for platform services. It lives in a **private GitHub repository** and is consumed as a Go module dependency by internal platform services — it is never deployed as a standalone server.
+`platform-gincommon` is a **private Go shared library** (module: `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2` since v2.0.0, `go 1.26.0` directive with `toolchain go1.26.11`) that provides reusable Gin HTTP and gRPC middleware for platform services. It lives in a **private GitHub repository** and is consumed as a Go module dependency by internal platform services — it is never deployed as a standalone server.
 
 **Consuming services** must set `GOPRIVATE=github.com/BCBP-SOLUTIONS-FZC-LLC/*` (or `GONOSUMDB`/`GOFLAGS` equivalents) to fetch private module versions. The `cmd/server/main.go` binary is a **reference/demo only** — it exists to exercise the middleware stack locally. The Docker image CI pushes the demo server container to GHCR; it is **not** a production artefact.
 
@@ -14,7 +14,7 @@ See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for detailed flow diagrams and invar
 
 ```bash
 make setup        # Copy .env-example → .env and install git hooks (run once before anything else)
-make install-hooks # Install .githooks/pre-commit (tidy, fmt-check, lint, observability registry + inventory drift)
+make install-hooks # Install .githooks/pre-commit (tidy, fmt-check, lint, observability registry + inventory drift) and pre-push (make trivy; SKIP_TRIVY=1 or --no-verify to skip)
 make tidy         # go mod tidy
 make fmt          # go fmt ./...
 make vet          # go vet ./...
@@ -28,6 +28,7 @@ make test-smoke   # Smoke tests (requires live server at SMOKE_BASE_URL)
 make race         # Alias for test-ci (all tests with -race)
 make test-smoke-image # CI image smoke gate locally (docker + GNU timeout)
 make vuln-check   # govulncheck internal/ + pkg/ (alias: vulncheck)
+make trivy        # CI's Trivy image gate locally (Trivy 0.70.0 in docker; CRITICAL/HIGH/UNKNOWN, fixed only)
 make mod-verify   # go mod verify
 make godoc        # pkgsite at http://localhost:8080
 make build        # Compile to bin/platform-gincommon
@@ -194,13 +195,13 @@ Local docker-compose stack only — **never read by the library**, defaults in `
 - `test/fixtures/` — shared test helpers (MockLogger, HTTP helpers, `DecodeProblem` / `IsProblemType` for RFC 9457 bodies)
 - `test/testenv/` — loads `.env` (if present) for tests and defaults `OBSERVABILITY_DOMAIN=iam`, `ENVIRONMENT=test`
 
-## Current Status (2026-10-27)
+## Current Status (2026-11-13)
 
-- **v2.1.0** (RFC 9457 extension members, `go1.26.10` security fix) is the latest release on `main` (2026-10-21, PR #48). v2.0.0 (RFC 9457 error contract, `/v2` module path) is the previous MAJOR; v1.4.x–v1.6.x is the prior major (security fixes only).
+- **v2.4.0** (`llm` domain; security: go1.26.11 for GO-2026-6859, `x/crypto` v0.59.0, re-pinned base images) is the latest release on `main` (2026-11-13, PRs #54/#55). v2.3.0 (`portal` domain, 2026-10-30) and v2.2.0 (`bff` domain, `x/net` and musl fixes, 2026-10-28) precede it; v2.1.0 (RFC 9457 extension members, 2026-10-21) added the extension members. v2.0.0 (RFC 9457 error contract, `/v2` module path) is the previous MAJOR; v1.4.x–v1.6.x is the prior major (security fixes only).
 - **Consumers:** all 11 IAM Go services have migrated to `/v2` and pin `v2.0.0`; none uses v2.1.0's extension members yet (`iam-org-membership` and `iam-event-consumer` are the first planned adopters). Their migration status (remaining `ErrorResponse` uses, hand-written error bodies, `TimeoutMiddleware` placement) is tabulated in README → *Platform dependencies*.
 - **Cross-language parity:** platform-fastapicommon `main` implements the same RFC 9457 contract; platform-interop-tests' `error_shape` check requires the Go and Python 401 to be the same problem.
 - **OQ-24 / OQ-25 resolved:** an unclassified 500 / gRPC `Internal` logs an ERROR `unclassified error` entry (diagnostics; never the error text) and increments `platform_unclassified_errors_total{transport}` (alerting: `PlatformUnclassifiedErrors`).
-- **Domain vocabulary:** `bff` added to the approved `domain` label values in `registry.json` (unreleased). BFF services can now set `Config.Domain = "bff"` or `OBSERVABILITY_DOMAIN=bff` without a startup panic.
+- **Domain vocabulary:** `bff` (v2.2.0), `portal` (v2.3.0) and `llm` (v2.4.0) extend the approved `domain` values in `registry.json` beyond the six business domains. platform-fastapicommon vendors the registry and must re-vendor at v2.4.0 before Python services can use `llm`.
 
 ## Key Design Decisions
 

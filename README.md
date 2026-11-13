@@ -3,7 +3,7 @@
 The platform's shared **Gin HTTP and gRPC middleware library**: the transport-layer system of record for how every Go service in the platform recovers panics, correlates requests, traces, logs, emits metrics, trusts gateway identity, builds tenant context and authorizes calls. It also owns the **Enterprise Platform Observability Standard** implementation for Go — the central metric registry (`internal/obsregistry/registry.json`), the `platform_*` collectors built from it, and the `metricslint` tool every service runs in CI. Every IAM service imports it on every request path.
 
 **Repository:** `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon`
-**Module:** `go 1.26.0` directive · `toolchain go1.26.10` · private module · **never deployed** — consumers import `pkg/`; `cmd/server` is a reference/demo binary and the CI image is a demo image, not a production artefact
+**Module:** `go 1.26.0` directive · `toolchain go1.26.11` · private module · **never deployed** — consumers import `pkg/`; `cmd/server` is a reference/demo binary and the CI image is a demo image, not a production artefact
 **Design:** Clean Architecture (`domain ← port ← service ← adapter ← pkg`); the observability contract is [`docs/observability/`](docs/observability/README.md) and the registry rendered at [`docs/observability/metric-registry.md`](docs/observability/metric-registry.md). The registry imports platform-events' and platform-pgcommon's released registries verbatim — where they conflict, their released contract wins. Every HTTP error is an [RFC 9457](docs/problem-details/README.md) problem (`application/problem+json`). Release `v2.0.0` moves the module to `.../platform-gincommon/v2` for that breaking change; `v1.4.0` shipped earlier breaking changes as a MINOR — a [recorded exception](VERSIONING.md#recorded-exceptions).
 
 ---
@@ -184,6 +184,7 @@ platform-gincommon/
 ├── docker/                               # Local otel-collector, Tempo, Prometheus (+ rules, promtool tests), Loki, Promtail, Grafana config
 ├── .github/                              # Workflows, shellcheck-clean scripts, dependabot config (disabled)
 ├── .githooks/pre-commit                  # tidy (fails on drift) + fmt-check + lint + metrics-lint registry/inventory drift
+├── .githooks/pre-push                    # make trivy (CI's image CVE gate); SKIP_TRIVY=1 or --no-verify to skip
 └── test/                                 # unit/, integration/, e2e/, smoke/, fixtures/, testenv/
 ```
 
@@ -237,7 +238,7 @@ export GOPRIVATE=github.com/BCBP-SOLUTIONS-FZC-LLC/*
 go get github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2@v2.0.0
 ```
 
-Go 1.26+ (the `go 1.26.0` directive does not force consumers onto 1.26.10). Pin a tag — never `@latest`. Requests must arrive through the trusted API gateway, which authenticates the caller and injects `x-user-id`/`x-tenant-id`/`x-tenant-roles`; the service must not be reachable around the gateway.
+Go 1.26+ (the `go 1.26.0` directive does not force consumers onto 1.26.11). Pin a tag — never `@latest`. Requests must arrive through the trusted API gateway, which authenticates the caller and injects `x-user-id`/`x-tenant-id`/`x-tenant-roles`; the service must not be reachable around the gateway.
 
 ### 2. HTTP service
 
@@ -636,7 +637,7 @@ v1.4.0 breaks the v1.x API as a [recorded exception](VERSIONING.md#recorded-exce
 
 ### Prerequisites
 
-- Go 1.26+ (the `toolchain go1.26.10` line is fetched automatically)
+- Go 1.26+ (the `toolchain go1.26.11` line is fetched automatically)
 - Docker — only for the optional observability stack (`make docker-up`) and the image smoke gate
 - `GOPRIVATE=github.com/BCBP-SOLUTIONS-FZC-LLC/*` and access to the BCBP org
 - GNU `timeout` for `make test-smoke-image` (`brew install coreutils` on macOS)
@@ -646,7 +647,7 @@ v1.4.0 breaks the v1.x API as a [recorded exception](VERSIONING.md#recorded-exce
 ```bash
 git clone https://github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon
 cd platform-gincommon
-make setup       # copies .env-example → .env and installs .githooks/pre-commit (run once)
+make setup       # copies .env-example → .env and installs .githooks/pre-commit and pre-push (run once)
 make tidy        # go mod tidy
 make test        # unit + integration + e2e — no Docker needed
 make run         # demo server on :8080 (/health, /metrics, /panic in dev)
@@ -656,7 +657,7 @@ make run         # demo server on :8080 (/health, /metrics, /panic in dev)
 
 | Command | Description |
 |---|---|
-| `make setup` / `make install-hooks` | `.env` from `.env-example`; install the pre-commit hook |
+| `make setup` / `make install-hooks` | `.env` from `.env-example`; install the pre-commit and pre-push (Trivy) hooks |
 | `make tidy` / `make fmt` / `make fmt-check` / `make vet` | Go basics; `fmt-check` mirrors CI and modifies nothing |
 | `make lint` | `golangci-lint config verify` + `golangci-lint` (v2 config) |
 | `make metrics-lint` | Observability standard: registry self-check, rule references, `promtool check/test rules`, inventory drift |
@@ -669,6 +670,7 @@ make run         # demo server on :8080 (/health, /metrics, /panic in dev)
 | `make test-smoke` | Smoke tests (in-process, or a live server at `SMOKE_BASE_URL`) |
 | `make test-smoke-image` | CI's image smoke gate locally (docker + GNU timeout) |
 | `make vuln-check` | `govulncheck` on `internal/` + `pkg/` |
+| `make trivy` | CI's Trivy image gate locally: builds the demo image and scans it (CRITICAL/HIGH/UNKNOWN, fixed only; needs docker) |
 | `make mod-verify` | `go mod verify` |
 | `make build` | `bin/platform-gincommon` (demo) + `bin/metricslint`; verifies library packages compile |
 | `make run` | Run the demo server |
@@ -979,7 +981,7 @@ make docker-build
 docker run --rm -p 8080:8080 -e APP_ENV=prod -e OBSERVABILITY_DOMAIN=iam platform-gincommon:local
 ```
 
-Two-stage `Dockerfile`: digest-pinned `golang:1.26.10-alpine` builder, digest-pinned `alpine:3.21` runtime (`USER nobody`), `EXPOSE 8080`, `HEALTHCHECK` on `/health`. `alpine:3.21` reaches end of support around November 2026 — bump it and run `make pin-base-images`.
+Two-stage `Dockerfile`: digest-pinned `golang:1.26.11-alpine` builder, digest-pinned `alpine:3.21` runtime (`USER nobody`), `EXPOSE 8080`, `HEALTHCHECK` on `/health`. `alpine:3.21` reaches end of support around November 2026 — bump it and run `make pin-base-images`.
 
 ### Health
 
