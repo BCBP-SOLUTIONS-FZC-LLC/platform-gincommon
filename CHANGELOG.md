@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Registry: `llm` added to the approved `domain` label vocabulary** (`internal/obsregistry/registry.json`). LLM platform services (first: the retrieval and generation service) identify with `domain="llm"`; their Tier 3 metrics are `llm_<service>_*` (e.g. `llm_retrieval_generation_*`). Until this ships, such a service panics at startup with metrics enabled (gincommon) or must run with `ENABLE_METRICS=false` (platform-fastapicommon, which vendors this registry). Additive, like `bff` and `portal`: a domain does not have to be a business line. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
+
 ## [2.3.0] - 2026-10-30
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (one new `domain` value). Nothing changes for existing services.
