@@ -63,8 +63,9 @@ setup:
 .PHONY: install-hooks
 install-hooks:
 	@hooks=$$(git rev-parse --git-path hooks 2>/dev/null) || { echo "Not a git checkout; skipping hooks"; exit 0; }; \
-	 mkdir -p "$$hooks" && cp .githooks/pre-commit "$$hooks/pre-commit" && chmod +x "$$hooks/pre-commit" && \
-	 echo "Installed git hooks ($$hooks/pre-commit)"
+	 mkdir -p "$$hooks" && \
+	 for h in pre-commit pre-push; do cp ".githooks/$$h" "$$hooks/$$h" && chmod +x "$$hooks/$$h" || exit 1; done && \
+	 echo "Installed git hooks ($$hooks/pre-commit, $$hooks/pre-push)"
 
 # godoc: serve package documentation locally using pkgsite.
 # Opens http://localhost:8080 — browse to the module path in the UI.
@@ -101,6 +102,7 @@ help:
 	@echo "  make lint              - golangci-lint config verify + run"
 	@echo "  make mod-verify        - go mod verify"
 	@echo "  make vuln-check        - govulncheck on internal + pkg (alias: vulncheck)"
+	@echo "  make trivy             - CI's Trivy image gate locally: CRITICAL/HIGH/UNKNOWN, fixed only (needs docker)"
 	@echo "  make test              - unit + integration + e2e tests, incl. white-box gRPC tests (no Docker)"
 	@echo "  make test-ci           - same, with the race detector (alias: race)"
 	@echo "  make test-cover        - race + coverage run writing coverage.out (CI test gate input)"
@@ -169,6 +171,26 @@ vuln-check:
 # vulncheck: historical name, kept for scripts and docs that use it.
 .PHONY: vulncheck
 vulncheck: vuln-check
+
+# trivy: CI's image gate, run locally. Builds the linux/amd64 demo image as
+# $(SMOKE_IMAGE) (as test-smoke-image does) and scans it with the same Trivy
+# version and settings as ci.yml (aquasecurity/trivy-action defaults to
+# v0.70.0): CRITICAL/HIGH/UNKNOWN fail, unfixed findings are ignored. Covers
+# what govulncheck cannot: alpine packages and the compiled binary's modules.
+# Runs Trivy in a container, so it needs only docker; the vulnerability DB is
+# cached in $(TRIVY_CACHE). Bump TRIVY_VERSION with the action's pin.
+TRIVY_VERSION ?= 0.70.0
+TRIVY_CACHE   ?= $(HOME)/.cache/trivy
+.PHONY: trivy
+trivy:
+	docker buildx build --platform linux/amd64 --load -t $(SMOKE_IMAGE) --build-arg BUILD_VERSION=$(BUILD_VERSION) .
+	@mkdir -p $(TRIVY_CACHE)
+	docker run --rm \
+		-v /var/run/docker.sock:/var/run/docker.sock \
+		-v $(TRIVY_CACHE):/root/.cache/trivy \
+		aquasec/trivy:$(TRIVY_VERSION) image \
+		--severity CRITICAL,HIGH,UNKNOWN --ignore-unfixed --exit-code 1 --skip-version-check \
+		$(SMOKE_IMAGE)
 
 # -----------------------------
 # LINT

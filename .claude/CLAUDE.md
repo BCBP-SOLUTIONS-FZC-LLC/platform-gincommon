@@ -14,7 +14,7 @@ See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for detailed flow diagrams and invar
 
 ```bash
 make setup        # Copy .env-example → .env and install git hooks (run once before anything else)
-make install-hooks # Install .githooks/pre-commit (tidy, fmt-check, lint, observability registry + inventory drift)
+make install-hooks # Install .githooks/pre-commit (tidy, fmt-check, lint, observability registry + inventory drift) and pre-push (make trivy; SKIP_TRIVY=1 or --no-verify to skip)
 make tidy         # go mod tidy
 make fmt          # go fmt ./...
 make vet          # go vet ./...
@@ -28,6 +28,7 @@ make test-smoke   # Smoke tests (requires live server at SMOKE_BASE_URL)
 make race         # Alias for test-ci (all tests with -race)
 make test-smoke-image # CI image smoke gate locally (docker + GNU timeout)
 make vuln-check   # govulncheck internal/ + pkg/ (alias: vulncheck)
+make trivy        # CI's Trivy image gate locally (Trivy 0.70.0 in docker; CRITICAL/HIGH/UNKNOWN, fixed only)
 make mod-verify   # go mod verify
 make godoc        # pkgsite at http://localhost:8080
 make build        # Compile to bin/platform-gincommon
