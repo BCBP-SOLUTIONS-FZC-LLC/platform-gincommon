@@ -7,7 +7,7 @@
 | Document type | Low-Level Design (LLD) |
 | Component | `platform-gincommon` (shared Gin HTTP + gRPC transport and observability library) |
 | Go module | `github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2` (`go 1.26.0`, `toolchain go1.26.11`) |
-| Status | `v2.1.0` released 2026-10-21: RFC 9457 extension members on problems (additive), toolchain go1.26.10 |
+| Status | `v2.4.0` released 2026-11-13: `llm` domain (additive), toolchain go1.26.11 and dependency/base-image security fixes |
 | Previous release | `v2.0.0` (2026-10-16). All 11 IAM services pin `/v2` `v2.0.0` (§18.1) |
 | Governing standard | Enterprise Platform Observability Standard ([`docs/observability/README.md`](../observability/README.md)) |
 | Base HLD | IAM HLD — shared library dependencies (§15.4), Clean Architecture layout (§15.3) |
