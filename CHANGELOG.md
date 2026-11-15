@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-11-15
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (`platform_outbox_oldest_pending_age_seconds` registry entry; the old name kept as the first `deprecated` legacy entry). Nothing changes for existing services: the old name only gains a `deprecated` warning in `metricslint`.
+
 ### Changed
 
 - **Registry: `platform_outbox_oldest_pending_age` renamed to `platform_outbox_oldest_pending_age_seconds`** (`internal/obsregistry/registry.json`). This imports platform-events v2.3.0's registry entries verbatim (governance decision PA-D34, 2026-11-15: durations and ages carry the unit suffix, rule 6).
