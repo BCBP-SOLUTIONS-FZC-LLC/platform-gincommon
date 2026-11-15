@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Registry: `platform_outbox_oldest_pending_age` renamed to `platform_outbox_oldest_pending_age_seconds`** (`internal/obsregistry/registry.json`). This imports platform-events v2.3.0's registry entries verbatim (governance decision PA-D34, 2026-11-15: durations and ages carry the unit suffix, rule 6).
+  - `platform_outbox_oldest_pending_age_seconds`: Tier 1, owner `platform-events`, `proposed`. It replaces the old entry, with the same semantics, labels (identity only) and aggregation.
+  - `platform_outbox_oldest_pending_age`: now tier `legacy` / status `deprecated` with `replacements: [platform_outbox_oldest_pending_age_seconds]` and platform-events' sunset (30 days after v2.3.0, so not before 2026-12-15, or two production releases, whichever is longer). platform-events v2.3.0 and platform-eventcommon still emit it with the same value until then. This is the first `deprecated` entry in the registry.
+  - `metricslint check` and `refs` now report the old name with a `deprecated` warning; before this change it was an ordinary proposed metric and was not flagged. `refs -deny-deprecated` makes it an error, for services that have finished migrating.
+  - `docs/observability/metric-registry.md` regenerated.
+
+  Services that alert on the old name switch to `_seconds`, keeping the threshold and `for`, before the sunset.
+
 ## [2.5.0] - 2026-11-15
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (17 ratified `platform_audit_*` registry entries, the `audit_delivery_lag` bucket preset and the `platform-audit` library value). Nothing changes for existing services.
