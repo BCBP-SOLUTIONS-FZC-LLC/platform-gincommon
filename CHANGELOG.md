@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Registry: `platform-audit` entries** (`internal/obsregistry/registry.json`), ratified (platform-audit LLD §11.2, §11.7; PA-D32):
+  - 17 Tier 1 `platform_audit_*` metrics, owner `platform-audit`, using only existing label names (`operation`, `outcome`, `reason`) with closed `label_values`;
+  - the `audit_delivery_lag` bucket preset (1, 5, 15, 60, 300, 900, 3600, 14400 s);
+  - `platform-audit` in the `library` value set;
+  - platform-audit's values recorded in the `governance_notes` of `platform_dependency_request_seconds`, `platform_retry_total`, `platform_dlq_messages_total` and `platform_library_info`.
+
+  Additive. **Ratified by observability governance on 2026-11-15:** the 17 entries are `approved` (platform standards), and the delivery SLO on `platform_audit_delivery_lag_seconds` is enforced. Future changes to their names, labels, bucket boundaries or SLO semantics go through governance review. platform-fastapicommon should re-copy the registry, as for every registry change. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
+
 ## [2.4.0] - 2026-11-13
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (one new `domain` value, `llm`) plus security fixes (toolchain go1.26.11, `golang.org/x/crypto` v0.59.0, re-pinned base images). Nothing changes for existing services; consumers should build with go1.26.11.
