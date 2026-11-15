@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-11-15
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (17 ratified `platform_audit_*` registry entries, the `audit_delivery_lag` bucket preset and the `platform-audit` library value). Nothing changes for existing services.
+
 ### Added
 
 - **Registry: `platform-audit` entries** (`internal/obsregistry/registry.json`), ratified (platform-audit LLD §11.2, §11.7; PA-D32):
