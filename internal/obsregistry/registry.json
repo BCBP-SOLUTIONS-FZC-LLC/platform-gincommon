@@ -880,16 +880,16 @@
       "governance_notes": "New platform_* name (not among the standard's canonical or registry-proposed examples); submitted under the Registry Ratification Requirement. Shadow-emitted until ratified."
     },
     {
-      "name": "platform_outbox_oldest_pending_age",
+      "name": "platform_outbox_oldest_pending_age_seconds",
       "tier": "platform",
       "owner": "platform-events",
       "type": "gauge",
       "status": "proposed",
-      "help": "Age of the oldest unpublished outbox event (now − created_at), 0 when nothing is unpublished, sampled every GaugeInterval. Transient publish failures never dead-letter, so this is the signal that delivery has stopped even when the backlog is small (e.g. a credential outage on a low-volume service).",
+      "help": "Age in seconds of the oldest unpublished outbox event (now − created_at), 0 when nothing is unpublished, sampled every GaugeInterval. Transient publish failures never dead-letter, so this is the signal that delivery has stopped even when the backlog is small (e.g. a credential outage on a low-volume service).",
       "labels": [],
-      "aggregation": "max by (domain, service) (platform_outbox_oldest_pending_age) — every runner reads the same table. Alert on it staying above the delivery-latency objective (e.g. > 600 for 10m) once ratified.",
+      "aggregation": "max by (domain, service) (platform_outbox_oldest_pending_age_seconds) — every runner reads the same table. Alert on it staying above the delivery-latency objective (e.g. > 600 for 10m) once ratified.",
       "cardinality": "One series per service instance.",
-      "governance_notes": "Proposed by platform-events. Left at its last value when the query fails (platform_outbox_errors_total{operation=\"oldest_pending\"})."
+      "governance_notes": "Proposed by platform-events; the canonical name of platform_outbox_oldest_pending_age since governance decision PA-D34 (2026-11-15) — the decision fixes the name, ratification is still pending (OQ-1). Left at its last value when the query fails (platform_outbox_errors_total{operation=\"oldest_pending\"})."
     },
     {
       "name": "platform_outbox_ordering_blocked_events",
@@ -2369,6 +2369,22 @@
         "platform_telemetry_label_overflow_total"
       ],
       "sunset": "Removed with no compatibility period: no library emitting it had been deployed to production or dev, so there were no dashboards, alerts or series to migrate."
+    },
+    {
+      "name": "platform_outbox_oldest_pending_age",
+      "tier": "legacy",
+      "owner": "platform-events",
+      "type": "gauge",
+      "status": "deprecated",
+      "help": "DEPRECATED: use platform_outbox_oldest_pending_age_seconds. Age in seconds of the oldest unpublished outbox event (now − created_at), 0 when nothing is unpublished, sampled every GaugeInterval. Transient publish failures never dead-letter, so this is the signal that delivery has stopped even when the backlog is small (e.g. a credential outage on a low-volume service).",
+      "labels": [],
+      "aggregation": "Do not query: use platform_outbox_oldest_pending_age_seconds (same value). During a rollout an existing rule may read `max by (domain, service) (platform_outbox_oldest_pending_age_seconds or platform_outbox_oldest_pending_age)` for one release.",
+      "cardinality": "One series per service instance.",
+      "governance_notes": "Renamed by governance decision PA-D34 (2026-11-15, platform-audit LLD rev 0.25, resolves PA-OQ-12): durations and ages carry the unit suffix (rule 6). Emitted from the same value source as platform_outbox_oldest_pending_age_seconds until the sunset.",
+      "replacements": [
+        "platform_outbox_oldest_pending_age_seconds"
+      ],
+      "sunset": "30 days after the first release that deprecates it (v2.3.0), or two production releases, whichever is longer — the rule governance set for legacy audit metrics (PA-D33), pending confirmation for this rename. Then removed; the central registry keeps it as status removed."
     },
     {
       "name": "pgcommon_query_total",

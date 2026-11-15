@@ -20,7 +20,7 @@ The registry is the single central contract for every platform library. The libr
 | Library | Emits | Status vs. this registry |
 |---|---|---|
 | platform-gincommon (Go) | `platform_http_*`, `platform_grpc_*`, `platform_build_info` | Validated in CI (`test/unit/platformmetrics`) |
-| platform-events (Go) v1.6.0 | `platform_messages_*`, `platform_retry_total`, `platform_dlq_*`, `platform_outbox_*`, `platform_dependency_request_seconds`, ... | Its released registry is imported here verbatim; its emitted scrape validates with 0 errors |
+| platform-events (Go) v2.3.0 | `platform_messages_*`, `platform_retry_total`, `platform_dlq_*`, `platform_outbox_*`, `platform_dependency_request_seconds`, ... | Its released registry is imported here verbatim; its emitted scrape validates with 0 errors, plus one `deprecated` warning for `platform_outbox_oldest_pending_age` (renamed `…_seconds`, PA-D34) until its sunset |
 | platform-pgcommon (Go) | `platform_db_*` | Its registry is imported here verbatim; its emitted scrape validates with 0 errors |
 | platform-fastapicommon (Python port of gincommon) | Same `platform_http_*`/`platform_grpc_*` as gincommon (unary gRPC only) | Ships a vendored copy of this `registry.json` (`src/fastapicommon/metrics/registry.json`); re-copy it whenever this file changes. Scrape validates with 0 errors |
 | platform-eventcommon (Python port of platform-events) | 18 of platform-events' 23 Tier 1 metrics (no inbox, queue-depth sampler, handler timeout or ordered outbox in Python); `platform_library_info{library="platform-eventcommon"}` | Scrape validates with 0 errors |
