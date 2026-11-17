@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Registry: platform-audit help texts describe the current classification** (`internal/obsregistry/registry.json`, platform-audit LLD rev 1.2 §6.4). Descriptive text only: names, types, labels, label values and status are unchanged.
+  - `platform_audit_deliveries_total`: `rejected` is any other 4xx **with an errorCode**, Audit Log's verdict (was "other 4xx"); `retry` also covers 404/405/408/413/421/425 and a 4xx without an errorCode, which are never Audit Log's verdict.
+  - `platform_audit_batch_fallbacks_total`: the AL-5 fallback follows a whole-call 4xx that is Audit Log's verdict, not any other 4xx; 401/403 mean not admitted, and infrastructure 4xx or a 4xx without an errorCode are retried.
+  - `docs/observability/metric-registry.md` regenerated.
+
+  platform-audit's own registry copy must equal these texts (its `TestRegistry_CentralParity`), so it updates with this release.
+
 ## [2.6.0] - 2026-11-15
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (`platform_outbox_oldest_pending_age_seconds` registry entry; the old name kept as the first `deprecated` legacy entry). Nothing changes for existing services: the old name only gains a `deprecated` warning in `metricslint`.

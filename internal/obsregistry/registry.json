@@ -1300,7 +1300,7 @@
       "owner": "platform-audit",
       "type": "counter",
       "status": "approved",
-      "help": "One audit-entry delivery attempt to Audit Log AL-5/AL-6 by the platform-audit library, by mode (operation), registry outcome and library reason. reason: delivered (201/200 replay), retry (429, 5xx, timeout, connection error), skew (422 UNKNOWN_ENTRY_TYPE; the entry waits), not_admitted (401/403; waits), rejected (other 4xx; parked), invalid (stored row not sendable; parked without a call).",
+      "help": "One audit-entry delivery attempt to Audit Log AL-5/AL-6 by the platform-audit library, by mode (operation), registry outcome and library reason. reason: delivered (201/200 replay), retry (429, 5xx, timeout, connection error, 404/405/408/413/421/425, or a 4xx without an errorCode), skew (422 UNKNOWN_ENTRY_TYPE; the entry waits), not_admitted (401/403; waits), rejected (any other 4xx with an errorCode: Audit Log's verdict; parked), invalid (stored row not sendable; parked without a call).",
       "labels": [
         "operation",
         "outcome",
@@ -1529,7 +1529,7 @@
       "owner": "platform-audit",
       "type": "counter",
       "status": "approved",
-      "help": "An AL-6 batch not delivered as sent: split in half after 422 BATCH_TOO_LARGE, or resent row by row through AL-5 after another whole-call 4xx.",
+      "help": "An AL-6 batch not delivered as sent: split in half after 422 BATCH_TOO_LARGE, or resent row by row through AL-5 after another whole-call 4xx that is Audit Log's verdict (an errorCode; not 401/403, which mean not admitted, nor 404/405/408/413/421/425 or a 4xx without an errorCode, which are retried).",
       "labels": [
         "reason"
       ],
