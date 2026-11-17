@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-11-17
+
+> **Versioning:** a PATCH release on the `/v2` module path: a documentation correction in two registry `help` texts. Names, types, labels, label values and status are unchanged, so nothing changes for any service; platform-audit's registry copy moves to the corrected wording with it.
+
 ### Fixed
 
 - **Registry: platform-audit help texts describe the current classification** (`internal/obsregistry/registry.json`, platform-audit LLD rev 1.2 §6.4). Descriptive text only: names, types, labels, label values and status are unchanged.
