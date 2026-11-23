@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-11-23
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (one new domain value, `commercial`). Nothing changes for existing services; platform-fastapicommon must re-vendor `registry.json` at v2.7.0 before Python services can use `commercial`.
+
 ### Changed
 
-- **Registry: `commercial` added to the approved `domain` label vocabulary** (`internal/obsregistry/registry.json`). The Commercial domain services (`commercial-billing`, `commercial-entitlements`, `commercial-usage-metering`; Commercial HLD CD-17) set `Domain: "commercial"` and today panic at startup on an unknown domain. Their Tier 2 metrics are `commercial_*` and Tier 3 prefixes `commercial_billing_*`, `commercial_entitlements_*`, `commercial_usage_metering_*`. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
+- **Registry: `commercial` added to the approved `domain` label vocabulary** (`internal/obsregistry/registry.json`). The Commercial domain services (`commercial-billing`, `commercial-entitlements`, `commercial-usage-metering`; Commercial HLD CD-17) set `Domain: "commercial"`; before this release they panicked at startup on an unknown domain (#67). Their Tier 2 metrics are `commercial_*` and Tier 3 prefixes `commercial_billing_*`, `commercial_entitlements_*`, `commercial_usage_metering_*`. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
 
 ## [2.6.1] - 2026-11-17
 
