@@ -201,7 +201,7 @@ Local docker-compose stack only — **never read by the library**, defaults in `
 - **Consumers:** all 11 IAM Go services have migrated to `/v2` and pin `v2.0.0`; none uses v2.1.0's extension members yet (`iam-org-membership` and `iam-event-consumer` are the first planned adopters). Their migration status (remaining `ErrorResponse` uses, hand-written error bodies, `TimeoutMiddleware` placement) is tabulated in README → *Platform dependencies*.
 - **Cross-language parity:** platform-fastapicommon `main` implements the same RFC 9457 contract; platform-interop-tests' `error_shape` check requires the Go and Python 401 to be the same problem.
 - **OQ-24 / OQ-25 resolved:** an unclassified 500 / gRPC `Internal` logs an ERROR `unclassified error` entry (diagnostics; never the error text) and increments `platform_unclassified_errors_total{transport}` (alerting: `PlatformUnclassifiedErrors`).
-- **Domain vocabulary:** `bff` (v2.2.0), `portal` (v2.3.0) and `llm` (v2.4.0) extend the approved `domain` values in `registry.json` beyond the six business domains. platform-fastapicommon vendors the registry and must re-vendor at v2.4.0 before Python services can use `llm`.
+- **Domain vocabulary:** `bff` (v2.2.0), `portal` (v2.3.0) and `llm` (v2.4.0) extend the approved `domain` values in `registry.json` beyond the six business domains. platform-fastapicommon vendors the registry and must re-vendor at v2.4.0 before Python services can use `llm`. `commercial` is added on `main` (unreleased) for the Commercial domain services (CD-17).
 
 ## Key Design Decisions
 

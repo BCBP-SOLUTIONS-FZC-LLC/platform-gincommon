@@ -200,7 +200,8 @@
         "documents",
         "bff",
         "portal",
-        "llm"
+        "llm",
+        "commercial"
       ],
       "cardinality": "fixed"
     },
