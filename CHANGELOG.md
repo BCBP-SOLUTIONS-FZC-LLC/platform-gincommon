@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Registry: `commercial` added to the approved `domain` label vocabulary** (`internal/obsregistry/registry.json`). The Commercial domain services (`commercial-billing`, `commercial-entitlements`, `commercial-usage-metering`; Commercial HLD CD-17) set `Domain: "commercial"` and today panic at startup on an unknown domain. Their Tier 2 metrics are `commercial_*` and Tier 3 prefixes `commercial_billing_*`, `commercial_entitlements_*`, `commercial_usage_metering_*`. `docs/observability/metric-registry.md` regenerated via `make metrics-inventory`.
+
 ## [2.6.1] - 2026-11-17
 
 > **Versioning:** a PATCH release on the `/v2` module path: a documentation correction in two registry `help` texts. Names, types, labels, label values and status are unchanged, so nothing changes for any service; platform-audit's registry copy moves to the corrected wording with it.

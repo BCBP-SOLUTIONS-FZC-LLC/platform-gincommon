@@ -404,7 +404,7 @@ func TestDomainsAndLabels(t *testing.T) {
 // Config.Domain, and consumers vendor the list (platform-fastapicommon's copy, the frontend SDK's
 // generated contracts), so removing or renaming one is a breaking change.
 func TestDomains_Vocabulary(t *testing.T) {
-	want := []string{"iam", "workflow", "billing", "tender_management", "notifications", "documents", "bff", "portal", "llm"}
+	want := []string{"iam", "workflow", "billing", "tender_management", "notifications", "documents", "bff", "portal", "llm", "commercial"}
 	if got := obsregistry.Default().Domains(); !slices.Equal(got, want) {
 		t.Errorf("Domains() = %v, want %v", got, want)
 	}
