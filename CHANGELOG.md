@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`problem.FieldError.Code`** (PG-1): an optional machine-readable code per field error, serialised as `code` only when set; the OpenAPI `ValidationError` schema gains it.
 - **`gincommon.StrictShouldBindJSON`** (PG-3): `ShouldBindJSON` that also refuses unknown fields at any depth (one `validationErrors` entry each, message `is not a known field`, sorted, capped at 20) and data after the JSON value (fixed detail `The request body has data after the JSON value.`). Fields of types with custom JSON/text unmarshalling are not inspected.
 
+### Changed
+
+- **Go module dependencies updated to the latest releases** (`go get -u ./...` and `-u tool`; includes OpenTelemetry 1.47.0 for GO-2026-6975 / GO-2026-6974, gRPC 1.85.0, golangci-lint tooling). `gin-contrib/sse` stays at v1.1.1: v1.2.1 declares `go 1.26.10`, which would raise this module's `go` directive (kept at 1.26.0) and every consumer's minimum Go version. `govulncheck`, lint, tests and `metrics-lint` pass.
+
 ### Security
 
 - **OpenTelemetry modules to v1.47.0** (`otel`, `otel/sdk`, `otel/trace`, the OTLP trace gRPC exporter): GO-2026-6975 (baggage parsing) and GO-2026-6974 (`AttributeValueLengthLimit` bypass), both reachable from the library.
