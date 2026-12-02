@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Go module dependencies updated to the latest releases** (`go get -u ./...` and `-u tool`; includes OpenTelemetry 1.47.0 for GO-2026-6975 / GO-2026-6974, gRPC 1.85.0, golangci-lint tooling). `govulncheck`, lint, tests and `metrics-lint` pass.
+
 ## [2.7.0] - 2026-11-23
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (one new domain value, `commercial`). Nothing changes for existing services; platform-fastapicommon must re-vendor `registry.json` at v2.7.0 before Python services can use `commercial`.
