@@ -28,7 +28,7 @@ FROM alpine:3.21@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69
 # digest predates the fix. Re-pinning the base image supersedes this.
 # CVE-2026-75804, CVE-2026-84782: libssl3/libcrypto3 >= 3.3.7-r2
 # CVE-2026-107891: musl/musl-utils >= 1.2.5-r12
-RUN apk add --no-cache --upgrade ca-certificates libssl3 libcrypto3 musl musl-utils
+RUN apk add --no-cache --upgrade ca-certificates libssl3 libcrypto3 musl musl-utils busybox busybox-binsh ssl_client
 
 WORKDIR /app
 

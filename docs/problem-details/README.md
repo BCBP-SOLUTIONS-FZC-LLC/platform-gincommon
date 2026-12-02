@@ -34,7 +34,7 @@ From v2.0.0, every HTTP error that gincommon writes, and every error a handler r
 | `errorCode` | yes | Upper snake case, stable. The type's default unless refined |
 | `tenantId` | no | Only for a request with a **verified** tenant context (after `ContextMiddleware` built the `RequestContext`). It is never on a 401 |
 | `timestamp` | yes | RFC 3339 UTC, second precision |
-| `validationErrors` | no | `[{field, message}]` for `platform/validation-failed` |
+| `validationErrors` | no | `[{field, message, code?}]` for `platform/validation-failed` |
 | *extension members* | no | A type's own members (`Error.WithExtension`), after the standard ones; see [Extension members](#extension-members) |
 
 ### Extension members
@@ -174,7 +174,8 @@ The status codes are the same as in v1.x. Only the body and the content type cha
 - **Body errors** through `ShouldBindJSON` / `BindingError` / `c.Error(err).SetType(gin.ErrorTypeBind)`:
   - an empty body is `The request body is empty.`
   - malformed JSON is `The request body is not valid JSON.`
-  - a JSON type mismatch is a `validationErrors` entry such as `{"field":"title","message":"must be a string"}`
+  - `gincommon.StrictShouldBindJSON` also refuses unknown fields (`{"field":"skuu","message":"is not a known field"}`, sorted, at most 20) and data after the JSON value (fixed detail)
+- a JSON type mismatch is a `validationErrors` entry such as `{"field":"title","message":"must be a string"}`
   - any other binding failure is `The request could not be bound.`
   - an `http.MaxBytesReader` overflow is 413.
 - A bare `*json.SyntaxError` passed to `c.Error` **without** the bind type is a 500: it may come from decoding an upstream response, which is not the client's fault.

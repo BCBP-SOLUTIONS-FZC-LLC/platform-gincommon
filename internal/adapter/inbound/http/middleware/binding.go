@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"encoding"
 	"encoding/json"
 	"errors"
 	"io"
@@ -20,6 +21,10 @@ const (
 	DetailEmptyBody   = "The request body is empty."
 	DetailInvalidJSON = "The request body is not valid JSON."
 	DetailInvalidBody = "The request could not be bound."
+	// DetailTrailingData is the fixed detail of a strict JSON body followed by more data.
+	DetailTrailingData = "The request body has data after the JSON value."
+	// MessageUnknownField is the fixed message of an unknown field in a strict JSON body.
+	MessageUnknownField = "is not a known field"
 )
 
 var registerFieldNamesOnce sync.Once
@@ -171,6 +176,10 @@ func jsonKind(t reflect.Type) string {
 	for t.Kind() == reflect.Pointer {
 		t = t.Elem()
 	}
+	// A type decoded from a JSON string (e.g. a UUID, a 16-byte array) is a string.
+	if t.Kind() != reflect.Interface && reflect.PointerTo(t).Implements(textUnmarshalerType) {
+		return "a string"
+	}
 	switch t.Kind() {
 	case reflect.String:
 		return "a string"
@@ -188,3 +197,5 @@ func jsonKind(t reflect.Type) string {
 	}
 	return "a valid value"
 }
+
+var textUnmarshalerType = reflect.TypeOf((*encoding.TextUnmarshaler)(nil)).Elem()
