@@ -68,6 +68,9 @@ type FieldError struct {
 	// Message is a fixed phrase ("is required", "must be in the future"). It never
 	// echoes the rejected value, which may be PII.
 	Message string `json:"message"`
+	// Code is an optional stable, machine-readable code for this field error (upper
+	// snake case, e.g. "DUPLICATE_SEQUENCE_FLOW"). Serialised only when set.
+	Code string `json:"code,omitempty"`
 }
 
 // FormatTimestamp formats t (converted to UTC) with TimestampLayout.

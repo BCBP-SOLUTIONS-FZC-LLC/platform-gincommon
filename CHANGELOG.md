@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Versioning:** a MINOR release on the `/v2` module path: additive (a new optional member and a new helper) plus one message correction.
+
+### Added
+
+- **`problem.FieldError.Code`** (PG-1): an optional machine-readable code per field error, serialised as `code` only when set; the OpenAPI `ValidationError` schema gains it.
+- **`gincommon.StrictShouldBindJSON`** (PG-3): `ShouldBindJSON` that also refuses unknown fields at any depth (one `validationErrors` entry each, message `is not a known field`, sorted, capped at 20) and data after the JSON value (fixed detail `The request body has data after the JSON value.`). Fields of types with custom JSON/text unmarshalling are not inspected.
+
+### Fixed
+
+- **A type that decodes from a JSON string is reported as "must be a string"** (PG-2): a UUID field given a number said "must be an array" because the message came from the Go kind (`[16]byte`). Types implementing `encoding.TextUnmarshaler` now report `a string`.
+
 ## [2.7.0] - 2026-11-23
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (one new domain value, `commercial`). Nothing changes for existing services; platform-fastapicommon must re-vendor `registry.json` at v2.7.0 before Python services can use `commercial`.

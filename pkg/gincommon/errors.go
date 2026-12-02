@@ -78,6 +78,17 @@ func ShouldBindJSON(c *gin.Context, obj any) error {
 	return nil
 }
 
+// StrictShouldBindJSON is ShouldBindJSON that also refuses unknown fields and data
+// after the JSON value, so a misspelt field is not silently dropped. Unknown fields
+// are a 400 validation-failed with one validationErrors entry each (JSON path,
+// message "is not a known field"; sorted, at most 20); trailing data is a 400 with
+// the fixed detail "The request body has data after the JSON value.". Everything
+// else is as ShouldBindJSON. Fields of types with custom (JSON or text)
+// unmarshalling are not inspected.
+func StrictShouldBindJSON(c *gin.Context, obj any) error {
+	return middleware.StrictBindJSON(c, obj)
+}
+
 // ShouldBind binds the request (by Content-Type and method) into obj and returns
 // nil or a BindingError.
 func ShouldBind(c *gin.Context, obj any) error {
