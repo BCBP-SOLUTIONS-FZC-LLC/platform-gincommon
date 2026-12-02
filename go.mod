@@ -1,6 +1,6 @@
 module github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2
 
-go 1.26.10
+go 1.26.0
 
 toolchain go1.26.11
 
@@ -95,7 +95,7 @@ require (
 	github.com/fzipp/gocyclo v0.6.0 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/ghostiam/protogetter v1.0.2 // indirect
-	github.com/gin-contrib/sse v1.2.1 // indirect
+	github.com/gin-contrib/sse v1.1.1 // indirect
 	github.com/go-critic/go-critic v0.15.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect

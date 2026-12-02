@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Go module dependencies updated to the latest releases** (`go get -u ./...` and `-u tool`; includes OpenTelemetry 1.47.0 for GO-2026-6975 / GO-2026-6974, gRPC 1.85.0, golangci-lint tooling). `govulncheck`, lint, tests and `metrics-lint` pass.
+- **Go module dependencies updated to the latest releases** (`go get -u ./...` and `-u tool`; includes OpenTelemetry 1.47.0 for GO-2026-6975 / GO-2026-6974, gRPC 1.85.0, golangci-lint tooling). `gin-contrib/sse` stays at v1.1.1: v1.2.1 declares `go 1.26.10`, which would raise this module's `go` directive (kept at 1.26.0) and every consumer's minimum Go version. `govulncheck`, lint, tests and `metrics-lint` pass.
 
 ### Security
 
