@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> **Versioning:** a MINOR release on the `/v2` module path: additive (a new optional member and a new helper) plus one message correction.
+## [2.8.0] - 2026-12-02
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive (an optional `code` on a field error, `StrictShouldBindJSON`) plus one message correction (a text-unmarshalled type such as a UUID is "must be a string") and dependency updates, including OpenTelemetry 1.47.0 for two advisories. Nothing changes for existing services. platform-fastapicommon carries the same field-error `code` in its 0.8.0; the registry is unchanged.
 
 ### Added
 
