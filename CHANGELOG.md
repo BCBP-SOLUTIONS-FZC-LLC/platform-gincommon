@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-04
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive (`StartSpan` with span options, `SpanRef`, `PushMetrics`, `problem.SwaggerDefinitions`) plus one fix (JSON field names in `validationErrors` no longer depend on build order). Nothing changes for existing services. Closes PGC-1, PGC-2 and PGC-3 of the Commercial Entitlements hand-off; the registry is unchanged.
+
 ### Added
 
 - **`gincommon.StartSpan`** with `WithSpanKind`, `WithSpanLink` and `WithSpanAttribute`, and **`SpanRef` / `SpanRefFromContext`** (PGC-1, Commercial Entitlements): start a consumer, producer or client span with links and attributes, and read the current span's trace and span ids, without importing OpenTelemetry. `end(err)` records the error and ends the span; an invalid link ref is ignored.
