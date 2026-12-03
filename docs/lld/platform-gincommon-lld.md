@@ -148,6 +148,8 @@ platform-gincommon/
 │   │   ├── gincommon.go                   # Config, Observability/Protected/DefaultMiddlewares, TimeoutMiddleware
 │   │   ├── observability.go               # TracingConfig, ErrServiceNameRequired, InitTracingWithConfig, InitTracing*, EnsureTracing, Shutdown, ensureInitTelemetry
 │   │   ├── tracing.go                     # Tracer/Span aliases, NewTracer, NoopTracer, SpanTracer, NewSpanTracer, SpanTraceID, RecordSpanError, InjectTraceContext
+│   │   ├── spans.go                       # StartSpan + SpanOptions (kind, link, attribute), SpanRef, SpanRefFromContext
+│   │   ├── push.go                        # PushMetrics / PushConfig (Pushgateway, for short-lived jobs)
 │   │   ├── metrics.go / metrics_api.go    # MetricsRegisterer/ConstLabels/Handler/Gatherer, NewShared*Vec, New*Vec, LabeledRegisterer, Registerer/Gatherer/Counter*/Gauge*/HistogramVec aliases
 │   │   ├── propagate.go                   # PropagateHeaders, PropagateIdentityHeaders
 │   │   ├── authz.go / context.go          # RequirePermission*, RequestContext, TraceIDFromContext, RequestIDFromContext
