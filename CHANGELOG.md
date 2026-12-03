@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`problem.SwaggerDefinitions()`**: the shared `ProblemDetails`/`ValidationError` schemas and the eight standard error responses as Swagger 2.0 `definitions` and `responses`, for services whose API document is Swagger 2.0 (additive; `test/unit/problem` keeps it in step with the OpenAPI 3 components).
+
+### Fixed
+
+- **JSON field names in `validationErrors` no longer depend on build order**: the registration on Gin's default validator now also runs at import time, so a request type validated before the middleware was built (a test, an early init) reports `reason`, not `Reason`. A service-replaced `binding.Validator` is still left alone.
+
 ## [2.8.0] - 2026-12-02
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive (an optional `code` on a field error, `StrictShouldBindJSON`) plus one message correction (a text-unmarshalled type such as a UUID is "must be a string") and dependency updates, including OpenTelemetry 1.47.0 for two advisories. Nothing changes for existing services. platform-fastapicommon carries the same field-error `code` in its 0.8.0; the registry is unchanged.

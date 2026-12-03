@@ -29,9 +29,13 @@ const (
 
 var registerFieldNamesOnce sync.Once
 
+func init() { registerValidationFieldNames() }
+
 // registerValidationFieldNames makes Gin's default validator report fields by their
 // json (else form, else Go) name, so validationErrors name the field the client sent.
-// It runs once per process; a binding.Validator replaced by the service is left alone.
+// It runs once per process, at import time (init) and again, as a no-op, when the
+// problem middleware is built, so no request type can be validated before it ran; a
+// binding.Validator replaced by the service is left alone.
 func registerValidationFieldNames() {
 	registerFieldNamesOnce.Do(func() {
 		if binding.Validator == nil {
