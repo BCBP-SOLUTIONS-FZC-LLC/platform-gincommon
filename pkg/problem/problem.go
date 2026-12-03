@@ -216,6 +216,11 @@ func FromResponse(resp *http.Response) (*Problem, error) { return problem.FromRe
 // ProblemDetails and ValidationError schemas and the standard error responses.
 func OpenAPIComponents() []byte { return problem.OpenAPIComponents() }
 
+// SwaggerDefinitions returns the same contract as OpenAPIComponents for Swagger 2.0
+// documents (YAML): the ProblemDetails and ValidationError definitions and the
+// standard error responses (#/responses/<name>).
+func SwaggerDefinitions() []byte { return problem.SwaggerDefinitions() }
+
 // StandardResponses maps each status every endpoint declares (400, 401, 403, 404,
 // 409, 422, 429, 500) to its shared response component name.
 func StandardResponses() map[int]string { return problem.StandardResponses() }

@@ -6,6 +6,7 @@ From v2.0.0, every HTTP error that gincommon writes, and every error a handler r
 - [`pkg/gincommon`](../../pkg/gincommon/errors.go): the global error handler, `AbortWithProblem`, the binding and validation mapping
 - [`registry.md`](registry.md): the error type registry
 - [`openapi.yaml`](../../internal/problem/openapi.yaml): the shared `ProblemDetails` schema and standard responses (`problem.OpenAPIComponents()`)
+- [`swagger.yaml`](../../internal/problem/swagger.yaml): the same contract as Swagger 2.0 `definitions` and `responses` (`problem.SwaggerDefinitions()`)
 
 ## The contract
 
@@ -250,6 +251,8 @@ These rules are required by the platform specification. gincommon provides the G
   A Go gateway or BFF builds them with `problem.NewBuilder(t).Instance(path).TraceID(problem.ResolveTraceID(traceparent, requestID, "")).Build()`, written with `Content-Type: application/problem+json`. A Gin-based BFF gets them automatically from `ObservabilityMiddlewares`. For Envoy, use `local_reply_config` to give *locally generated* replies a JSON body in this shape.
 
 ## OpenAPI
+
+A service whose API document is Swagger 2.0 uses `problem.SwaggerDefinitions()` (the [YAML](../../internal/problem/swagger.yaml)) instead: merge its `definitions` and `responses`, reference `#/responses/NotFound` (names from `StandardResponses()`) and list `application/problem+json` in `produces`. `test/unit/problem` checks it against the OpenAPI components.
 
 Every endpoint declares 400, 401, 403, 404, 409, 422, 429 and 500 with the shared schema. Copy `problem.OpenAPIComponents()` (the [YAML](../../internal/problem/openapi.yaml)) into the service's OpenAPI document, or generate it from that function in the service's build, and reference it:
 
