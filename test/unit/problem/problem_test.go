@@ -457,6 +457,50 @@ func TestOpenAPIComponents(t *testing.T) {
 	}
 }
 
+// The Swagger 2 definitions must stay in step with the OpenAPI 3 components.
+func TestSwaggerDefinitions(t *testing.T) {
+	var oa struct {
+		Components struct {
+			Schemas map[string]any `yaml:"schemas"`
+		} `yaml:"components"`
+	}
+	var sw struct {
+		Definitions map[string]any `yaml:"definitions"`
+		Responses   map[string]struct {
+			Schema map[string]string `yaml:"schema"`
+		} `yaml:"responses"`
+	}
+	if err := yaml.Unmarshal(problem.OpenAPIComponents(), &oa); err != nil {
+		t.Fatal(err)
+	}
+	if err := yaml.Unmarshal(problem.SwaggerDefinitions(), &sw); err != nil {
+		t.Fatal(err)
+	}
+	for name, schema := range oa.Components.Schemas {
+		got, ok := sw.Definitions[name]
+		if !ok {
+			t.Errorf("definition %s missing", name)
+			continue
+		}
+		want := strings.ReplaceAll(fmt.Sprint(schema), "#/components/schemas/", "#/definitions/")
+		if fmt.Sprint(got) != want {
+			t.Errorf("definition %s differs from the OpenAPI schema", name)
+		}
+	}
+	if len(sw.Definitions) != len(oa.Components.Schemas) {
+		t.Errorf("definitions = %d, schemas = %d", len(sw.Definitions), len(oa.Components.Schemas))
+	}
+	for st, name := range problem.StandardResponses() {
+		if ref := sw.Responses[name].Schema["$ref"]; ref != "#/definitions/ProblemDetails" {
+			t.Errorf("%d %s: schema = %q", st, name, ref)
+		}
+	}
+	problem.SwaggerDefinitions()[0] = 'X'
+	if problem.SwaggerDefinitions()[0] == 'X' {
+		t.Error("SwaggerDefinitions must return a copy")
+	}
+}
+
 func sortedKeys[V any](m map[string]V) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {

@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`gincommon.StartSpan`** with `WithSpanKind`, `WithSpanLink` and `WithSpanAttribute`, and **`SpanRef` / `SpanRefFromContext`** (PGC-1, Commercial Entitlements): start a consumer, producer or client span with links and attributes, and read the current span's trace and span ids, without importing OpenTelemetry. `end(err)` records the error and ends the span; an invalid link ref is ignored.
 - **`gincommon.PushMetrics` / `PushConfig`** (PGC-2): push `MetricsGatherer()` to a Prometheus Pushgateway with grouping labels, for short-lived jobs Prometheus cannot scrape. An empty URL is a no-op. A push replaces the whole group (documented).
+- **`problem.SwaggerDefinitions()`**: the shared `ProblemDetails`/`ValidationError` schemas and the eight standard error responses as Swagger 2.0 `definitions` and `responses`, for services whose API document is Swagger 2.0 (additive; `test/unit/problem` keeps it in step with the OpenAPI 3 components).
+
+### Fixed
+
+- **JSON field names in `validationErrors` no longer depend on build order**: the registration on Gin's default validator now also runs at import time, so a request type validated before the middleware was built (a test, an early init) reports `reason`, not `Reason`. A service-replaced `binding.Validator` is still left alone.
 
 ## [2.8.0] - 2026-12-02
 

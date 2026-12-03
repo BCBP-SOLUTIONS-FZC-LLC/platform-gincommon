@@ -72,7 +72,7 @@ Five public packages and one CLI. Source of truth: `go doc ./pkg/<name>`; the ta
 | Builder | `Builder`, `NewBuilder(t)`, `BuilderFor(err)`, `Builder.Extension`/`Extensions` | Gateways/BFFs building their own problems; strips any detail and extension from `internal-error` |
 | Correlation | `ResolveTraceID`, `TraceIDFromTraceparent`, `SanitizeRequestID`, `NewTraceID` | `traceparent` → `x-request-id` → span → generated (platform-pgcommon-py's order) |
 | Clients | `FromResponse(resp)`, `Decode(r)`, `IsProblemContentType`, `ErrNotProblem` | Parse problems; branch on `Status`/`Type`/`ErrorCode`, never on text |
-| OpenAPI | `OpenAPIComponents()`, `StandardResponses()` | Shared `ProblemDetails` schema and the 400/401/403/404/409/422/429/500 responses |
+| OpenAPI | `OpenAPIComponents()`, `SwaggerDefinitions()` (Swagger 2.0), `StandardResponses()` | Shared `ProblemDetails` schema and the 400/401/403/404/409/422/429/500 responses |
 
 ### `pkg/grpccommon` — gRPC services
 
