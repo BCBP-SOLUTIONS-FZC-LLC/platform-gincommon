@@ -1,5 +1,6 @@
 # Reusable workflow — test gate.
-# Race detector (unit · integration · e2e) + coverage (≥ 98%) in one run.
+# Race detector (unit · integration · e2e) + coverage (≥ 98%) in one run on the
+# go.mod toolchain, plus the same suite under -race on Go 1.26 (the go directive).
 # Called by ci.yml and release.yml. Gates trivy, smoke, interop and release.
 name: Validate / Test
 
@@ -75,3 +76,39 @@ jobs:
           path: coverage.out
           if-no-files-found: ignore
           retention-days: 30
+
+  # Compatibility floor: the module's `go` directive is 1.26.0, so consumers may
+  # still build on Go 1.26 while `toolchain` (above) is newer. This job runs the
+  # same suite under -race on the latest 1.26.x. GOTOOLCHAIN=local stops go.mod's
+  # `toolchain` line from switching it back to the newer toolchain. No coverage
+  # gate here: the `test` job owns it.
+  test-go126:
+    name: test (go 1.26)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - name: Checkout
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+          token: ${{ secrets.CI_REPO_READ_TOKEN || github.token }}
+
+      - name: Set up Go 1.26
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version: '1.26'
+          cache-dependency-path: |
+            go.sum
+            go.mod
+
+      - name: Go version
+        run: go version
+
+      - name: Download modules
+        run: go mod download
+
+      - name: Tests — unit · integration · e2e (race)
+        run: make test-ci
