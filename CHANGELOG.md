@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.10.1] - 2026-12-11
+
+> **Versioning:** a PATCH release on the `/v2` module path: one fix (a registry entry can document an empty label value, so a successful `platform_sealing_operations_total{reason=""}` is no longer reported as outside the vocabulary). Nothing changes for existing services; what platform-sealing emits is unchanged. platform-fastapicommon needs to re-vendor the registry only if Python code validates that metric.
+
 ### Fixed
 
 - **A registry entry can document an empty label value** (platform-sealing follow-up): `label_values` may list `""` for a label that is empty on some series, and the validator then accepts it for that label only (other labels stay strict; an unlisted empty value is still reported). `platform_sealing_operations_total` lists `""` for `reason`, so a successful call (`outcome="success"`, `reason=""`) is no longer reported as `label reason="" is outside the vocabulary`. What `platform-sealing` emits is unchanged. The registry self-check exempts `""` from the label's global pattern, and the inventory renders it as `""`.
