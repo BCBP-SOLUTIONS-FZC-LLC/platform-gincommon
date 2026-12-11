@@ -33,6 +33,19 @@
     <cve>CVE-2026-55075</cve>
   </suppress>
   <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). A Go linter (golangci-lint's tool dependency) matched by name to the ClickHouse database server's CPE; the listed CVEs affect the server. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/clickhouse/clickhouse\-go\-linter@.*$</packageUrl>
+    <cve>CVE-2021-43304</cve>
+    <cve>CVE-2021-43305</cve>
+    <cve>CVE-2019-16535</cve>
+    <cve>CVE-2018-14671</cve>
+    <cve>CVE-2019-16536</cve>
+    <cve>CVE-2021-42387</cve>
+    <cve>CVE-2021-42388</cve>
+    <cve>CVE-2026-111497</cve>
+    <cve>CVE-2022-44010</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
     <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). envoyproxy/go-control-plane and its envoy and ratelimit sub-modules; the CPE match is by name. Owner: platform-gincommon maintainers.</notes>
     <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane/envoy@.*$</packageUrl>
     <cve>CVE-2026-111497</cve>
