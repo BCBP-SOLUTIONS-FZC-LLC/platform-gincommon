@@ -111,3 +111,27 @@ func TestPushMetrics(t *testing.T) {
 		t.Fatal("a 500 from the gateway must be an error")
 	}
 }
+
+func TestSetSpanAttribute(t *testing.T) {
+	// No span in ctx: a no-op, no panic.
+	gincommon.SetSpanAttribute(context.Background(), "k", "v")
+
+	sr := installRecorder(t)
+	ctx, end := gincommon.StartSpan(context.Background(), "svc", "sealing.record")
+	gincommon.SetSpanAttribute(ctx, "key_version", "3")
+	gincommon.SetSpanAttribute(ctx, "outcome", "ok")
+	end(nil)
+	gincommon.SetSpanAttribute(ctx, "late", "x") // after End: ignored
+
+	spans := sr.Ended()
+	if len(spans) != 1 {
+		t.Fatalf("ended spans = %d, want 1", len(spans))
+	}
+	got := map[string]string{}
+	for _, a := range spans[0].Attributes() {
+		got[string(a.Key)] = a.Value.AsString()
+	}
+	if got["key_version"] != "3" || got["outcome"] != "ok" || got["late"] != "" {
+		t.Fatalf("attributes = %v", got)
+	}
+}

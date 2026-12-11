@@ -5,6 +5,7 @@ import (
 	"net/http"
 
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
@@ -91,4 +92,11 @@ func NewSpanTracer(scope string) *SpanTracer {
 func (s *SpanTracer) StartSpan(ctx context.Context, name string) (spanCtx context.Context, end func()) {
 	spanCtx, span := s.tracer.Start(ctx, name)
 	return spanCtx, func() { span.End() }
+}
+
+// SetSpanAttribute sets a string attribute on the span carried by ctx, for
+// values known only after StartSpan, such as an outcome. A context without a
+// recording span makes it a no-op, and it is safe to call after the span ended.
+func SetSpanAttribute(ctx context.Context, key, value string) {
+	trace.SpanFromContext(ctx).SetAttributes(attribute.String(key, value))
 }

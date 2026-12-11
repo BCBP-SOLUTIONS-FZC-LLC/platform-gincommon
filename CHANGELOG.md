@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`golang.org/x/net` v0.63.0 → v0.64.0** (indirect): CVE-2026-97044 and CVE-2026-97047. `golang.org/x/crypto` v0.59.0 → v0.60.0 moves with it.
 - **Base images re-pinned** (`make pin-base-images`): `golang:1.27.5-alpine`, `alpine:3.21`.
 
+### Added
+
+- **`gincommon.SetSpanAttribute(ctx, key, value)`** (platform-sealing hand-off, request 2): set a string attribute on the span in `ctx` after `StartSpan`, for values known only later (outcome, key version), without importing OpenTelemetry. No-op without a recording span.
+- **Registry: three proposed `platform_sealing_*` metrics** (`platform_sealing_operations_total`, `platform_sealing_duration_seconds`, `platform_sealing_chain_cache_entries`) and the `platform-sealing` `library` value (platform-sealing hand-off, request 1; status `proposed`, pending governance). `outcome` uses the registry enum `success|error`, not the hand-off's `ok|error`. Inventory regenerated.
+- **Registry: `platform_dependency_request_seconds` help** names the platform-sealing dependencies (`openbao`, `tsa`, `augmenter`) and their operations (hand-off request 3); text only, no new label.
+
 ### Changed
 
 - Compatibility (`VERSIONING.md`, `CONTRIBUTING.md`): the module is verified on Go 1.26 and Go 1.27.
