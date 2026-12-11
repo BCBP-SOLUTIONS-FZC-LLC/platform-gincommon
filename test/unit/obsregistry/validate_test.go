@@ -213,3 +213,22 @@ func TestReport_WriteTo(t *testing.T) {
 		t.Error("want write error")
 	}
 }
+
+// A metric's label_values may list "" to document a label that is empty on
+// some series (platform_sealing_operations_total: reason on success). The
+// empty value is then valid for that label, and only for labels that list it.
+func TestValidateText_DocumentedEmptyLabelValue(t *testing.T) {
+	ok := "# TYPE platform_sealing_operations_total counter\n" +
+		"platform_sealing_operations_total{" + ids + `,operation="record",outcome="success",reason=""} 3` + "\n"
+	if rep := validate(t, ok, obsregistry.Options{}); hasFinding(rep, obsregistry.SeverityError, obsregistry.RuleLabelValue,
+		"platform_sealing_operations_total", "") {
+		t.Fatalf("documented empty reason reported: %v", rep.Findings)
+	}
+	// operation does not list "", so an empty operation is still outside the vocabulary.
+	bad := "# TYPE platform_sealing_operations_total counter\n" +
+		"platform_sealing_operations_total{" + ids + `,operation="",outcome="success",reason=""} 1` + "\n"
+	if rep := validate(t, bad, obsregistry.Options{}); !hasFinding(rep, obsregistry.SeverityError, obsregistry.RuleLabelValue,
+		"platform_sealing_operations_total", `operation=""`) {
+		t.Fatalf("empty operation accepted: %v", rep.Findings)
+	}
+}
