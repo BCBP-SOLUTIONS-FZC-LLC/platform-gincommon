@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **Go toolchain `go1.26.11` → `go1.27.5`** (`toolchain` in `go.mod`, `golang:1.27.5-alpine` builder): fixes the standard-library findings Trivy reports in the demo image (CVE-2026-97044 `x/net/idna`/`net/http`, CVE-2026-97047 http2 trailer deduplication, CVE-2026-97048 MIME media type decoding, CVE-2026-97049 `mime/multipart`, CVE-2026-97050 JSON error memory). The first four are also fixed in go1.26.12, but CVE-2026-97050 is fixed only in the 1.27 line (1.27.5), so the toolchain and image move to 1.27. Consumers should build with go1.26.12 or go1.27.5 or newer; the `go 1.26.0` directive is unchanged, so no consumer is forced to move.
+- **`golang.org/x/net` v0.63.0 → v0.64.0** (indirect): CVE-2026-97044 and CVE-2026-97047. `golang.org/x/crypto` v0.59.0 → v0.60.0 moves with it.
+- **Base images re-pinned** (`make pin-base-images`): `golang:1.27.5-alpine`, `alpine:3.21`.
+
+### Changed
+
+- Compatibility (`VERSIONING.md`, `CONTRIBUTING.md`): the module is verified on Go 1.26 and Go 1.27.
+- **`govulncheck` pin v1.1.4 → v1.11.0** (`make vuln-check`): v1.1.4 bundles `x/tools` v0.29.0, whose SSA builder panics on the Go 1.27 standard library (`unexpected expr: *ast.KeyValueExpr`), which failed the Quality job under the go1.27.5 toolchain.
+- **CI: `validate-test` gains a `test (go 1.26)` job** that runs the suite under `-race` on the latest Go 1.26.x (`GOTOOLCHAIN=local`), alongside the existing job on the `go.mod` toolchain, so the `go 1.26.0` floor stays tested.
+
 ## [2.9.0] - 2026-12-04
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive (`StartSpan` with span options, `SpanRef`, `PushMetrics`, `problem.SwaggerDefinitions`) plus one fix (JSON field names in `validationErrors` no longer depend on build order). Nothing changes for existing services. Closes PGC-1, PGC-2 and PGC-3 of the Commercial Entitlements hand-off; the registry is unchanged.
