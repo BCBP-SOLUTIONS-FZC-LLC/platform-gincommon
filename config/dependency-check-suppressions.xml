@@ -6,10 +6,130 @@
   without an expiry is refused in review. Re-check each entry at its expiry.
 
   The Go analyzer lists the whole module graph (`go list -m all`), not the
-  packages the library compiles, and matches CPEs by name, so it reports
-  modules that are not built into the library and name-match false positives.
-  Say which it is in the notes (check with `go list -deps ./...` and the
-  advisory's affected package).
+  packages the library compiles, and matches CPEs by name. Every module below
+  is in the graph only (mostly through golangci-lint's tool dependencies),
+  except goccy/go-yaml, whose entry says why. Checked with
+  `go list -deps -test -tags "integration e2e" ./...`. CVEs are listed one by
+  one, so a new CVE on the same package still fails the scan.
 -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/googlecloudplatform/opentelemetry\-operations\-go/detectors/gcp@.*$</packageUrl>
+    <cve>CVE-2026-24051</cve>
+    <cve>CVE-2026-39883</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). Pulled in by golangci-lint's gosec. At least CVE-2026-44454 (GHSA-m3cr-vc2j-pm27) affects coder/coder, a different product matched by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/coder/websocket@.*$</packageUrl>
+    <cve>CVE-2026-44454</cve>
+    <cve>CVE-2026-46354</cve>
+    <cve>CVE-2026-55429</cve>
+    <cve>CVE-2026-55427</cve>
+    <cve>CVE-2026-55428</cve>
+    <cve>CVE-2026-55076</cve>
+    <cve>CVE-2024-27918</cve>
+    <cve>CVE-2026-55077</cve>
+    <cve>CVE-2026-55075</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). envoyproxy/go-control-plane and its envoy and ratelimit sub-modules; the CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane/envoy@.*$</packageUrl>
+    <cve>CVE-2026-111497</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). envoyproxy/go-control-plane and its envoy and ratelimit sub-modules; the CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane/ratelimit@.*$</packageUrl>
+    <cve>CVE-2026-27706</cve>
+    <cve>CVE-2026-30242</cve>
+    <cve>CVE-2026-39374</cve>
+    <cve>CVE-2026-30244</cve>
+    <cve>CVE-2026-46558</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). envoyproxy/go-control-plane and its envoy and ratelimit sub-modules; the CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/envoyproxy/go\-control\-plane@.*$</packageUrl>
+    <cve>CVE-2026-27706</cve>
+    <cve>CVE-2026-30242</cve>
+    <cve>CVE-2026-39374</cve>
+    <cve>CVE-2026-30244</cve>
+    <cve>CVE-2026-46558</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/go\-quicktest/qt@.*$</packageUrl>
+    <cve>CVE-2020-0570</cve>
+    <cve>CVE-2018-19873</cve>
+    <cve>CVE-2023-37369</cve>
+    <cve>CVE-2023-32763</cve>
+    <cve>CVE-2018-19870</cve>
+    <cve>CVE-2018-21035</cve>
+    <cve>CVE-2015-1290</cve>
+    <cve>CVE-2023-38197</cve>
+    <cve>CVE-2024-36048</cve>
+    <cve>CVE-2011-3193</cve>
+    <cve>CVE-2022-25634</cve>
+    <cve>CVE-2017-10904</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/go\-sql\-driver/mysql@.*$</packageUrl>
+    <cve>CVE-2017-15945</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>False positive by name, and compiled in (through the library): CVE-2022-3064 (GHSA-6q6q-88xp-6f2r) affects gopkg.in/yaml.v2 before 2.2.4 only; goccy/go-yaml is a separate implementation matched to the go-yaml CPE. Trivy and govulncheck report nothing for it. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/goccy/go\-yaml@.*$</packageUrl>
+    <cve>CVE-2022-3064</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/golang\-jwt/jwt/v5@.*$</packageUrl>
+    <cve>CVE-2025-45770</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>A real vulnerability, not a false positive: pgx before 5.9.0 is affected (GHSA-xgrm-4fwx-7qm8). It is in the module graph only, through golangci-lint's sqlclosecheck, and is not compiled into the library, its demo server or any test (go list -deps -test, all build tags). Dev tooling only. Move the tool dependency when a golangci-lint release requires pgx 5.9.0 or later. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/jackc/pgx/v5@.*$</packageUrl>
+    <cve>CVE-2026-33816</cve>
+    <cve>CVE-2026-33815</cve>
+    <cve>CVE-2026-41889</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/matttproud/golang_protobuf_extensions@.*$</packageUrl>
+    <cve>CVE-2021-3121</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/mozilla/tls\-observatory@.*$</packageUrl>
+    <cve>CVE-2005-1531</cve>
+    <cve>CVE-2005-3896</cve>
+    <cve>CVE-2004-0757</cve>
+    <cve>CVE-2002-2061</cve>
+    <cve>CVE-2007-4039</cve>
+    <cve>CVE-2004-0765</cve>
+    <cve>CVE-2004-0764</cve>
+    <cve>CVE-2005-0233</cve>
+    <cve>CVE-2004-0648</cve>
+    <cve>CVE-2002-0815</cve>
+    <cve>CVE-2003-0791</cve>
+    <cve>CVE-2007-1794</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). CVE-2022-3064 affects gopkg.in/yaml.v2 before 2.2.4 only (GHSA-6q6q-88xp-6f2r); pb33f/go-yaml is a different project matched by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/pb33f/go\-yaml@.*$</packageUrl>
+    <cve>CVE-2022-3064</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). The CPE match is by name. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/sourcegraph/conc@.*$</packageUrl>
+    <cve>CVE-2022-41943</cve>
+    <cve>CVE-2022-29171</cve>
+    <cve>CVE-2022-41942</cve>
+    <cve>CVE-2022-23642</cve>
+  </suppress>
+  <suppress until="2027-03-12Z">
+    <notes>In the module graph only; not compiled into the library, its demo server or any test (go list -deps -test, with the integration and e2e build tags). A Go linter (golangci-lint's tool dependency) matched to the Xen hypervisor's CPE. Owner: platform-gincommon maintainers.</notes>
+    <packageUrl regex="true">^pkg:golang/github\.com/xen0n/gosmopolitan@.*$</packageUrl>
+    <cve>CVE-2011-1763</cve>
+  </suppress>
 </suppressions>
