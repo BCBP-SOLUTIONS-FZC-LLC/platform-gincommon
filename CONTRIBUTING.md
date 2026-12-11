@@ -4,7 +4,7 @@ This is an internal shared library for BCBP Solutions platform services. This gu
 
 ## Prerequisites
 
-- Go 1.26+ (matches `go.mod`)
+- Go 1.26+ (matches `go.mod`; also verified on 1.27)
 - Docker (for the local observability stack)
 - `golangci-lint` is managed as a Go tool — no separate install needed
 

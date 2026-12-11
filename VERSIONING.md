@@ -102,7 +102,7 @@ The release workflow (`.github/workflows/release.yml`) automates validation, Doc
 | platform-gincommon | Go (`go.mod`) |
 |--------------------|---------------|
 | `v1.x` | `1.26+` |
-| `v2.x` | `1.26+` |
+| `v2.x` | `1.26+` (verified on 1.26 and 1.27) |
 
 Consumer services must use the same or newer Go toolchain as stated in this module’s `go.mod`.
 
