@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OWASP Dependency-Check suppressions. The only place a finding may be
+  suppressed. Every entry needs: a <notes> element with the reason, the owner
+  (platform-gincommon maintainers) and an expiry (the until attribute); an entry
+  without an expiry is refused in review. Re-check each entry at its expiry.
+
+  The Go analyzer lists the whole module graph (`go list -m all`), not the
+  packages the library compiles, and matches CPEs by name, so it reports
+  modules that are not built into the library and name-match false positives.
+  Say which it is in the notes (check with `go list -deps ./...` and the
+  advisory's affected package).
+-->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+</suppressions>

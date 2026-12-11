@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **OWASP Dependency-Check in CI and the release gate** (`validate-dependencies.yml`, `.github/scripts/dependency-check.sh`): the CLI at a pinned version and SHA-256 with its experimental Go analyzer on `go.mod`, blocking at CVSS 7; suppressions only in `config/dependency-check-suppressions.xml` (reason, owner, expiry). Same scanner and rules as platform-pades-augmenter and platform-sealing. Needs the secret `NVD_API_KEY`. Trivy and govulncheck stay the primary gates. CI and docs only: no Go code changes.
+
 ## [2.10.1] - 2026-12-11
 
 > **Versioning:** a PATCH release on the `/v2` module path: one fix (a registry entry can document an empty label value, so a successful `platform_sealing_operations_total{reason=""}` is no longer reported as outside the vocabulary). Nothing changes for existing services; what platform-sealing emits is unchanged. platform-fastapicommon needs to re-vendor the registry only if Python code validates that metric.
