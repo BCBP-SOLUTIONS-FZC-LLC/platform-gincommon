@@ -271,10 +271,12 @@ GitHub Actions, modelled on the IAM service pipelines (iam-org-membership). This
 
 **`validate-test.yml`** (reusable; output `pct`): `go mod download/verify` → `make test-cover` (unit + integration + e2e under `-race`, one run that also writes `coverage.out` with `-coverpkg`) → `coverage-gate.sh` (≥ 98%, `COVERAGE_THRESHOLD`) → upload coverage.
 
+**`validate-dependencies.yml`** (reusable): OWASP Dependency-Check on `go.mod` (`.github/scripts/dependency-check.sh`, CVSS ≥ 7, suppressions in `config/dependency-check-suppressions.xml` with reason, owner and expiry); needs `NVD_API_KEY`.
+
 **`validate-quality.yml`** (reusable): mod verify → reject HTML-escaped operators in workflows/scripts → `gofmt` → tidy drift → `go vet` → golangci-lint → `make metrics-lint` (observability standard) → `govulncheck` (library packages only) → Dockerfile digest-pin check against `.docker-digests` (`check-docker-digests.sh`).
 
 **`ci.yml`** (push/PR to main; skips Markdown/mermaid-only commits):
-- `validate-test` ∥ `validate-quality` ∥ `build-image` (Hadolint, ignoring DL3018 because the bases are digest-pinned; `.dockerignore` check; amd64 build into GHA + registry cache)
+- `validate-test` ∥ `validate-quality` ∥ `validate-dependencies` (OWASP Dependency-Check) ∥ `build-image` (Hadolint, ignoring DL3018 because the bases are digest-pinned; `.dockerignore` check; amd64 build into GHA + registry cache)
 - `trivy` (CRITICAL/HIGH/UNKNOWN fails; SARIF upload; CycloneDX SBOM) and `smoke` (`smoke-tests.sh`: image ≤ 60 MB; an invalid `OBSERVABILITY_DOMAIN` must exit non-zero with the registry error; `/health` ok and `/metrics` exposes `platform_build_info` / `platform_http_requests_total` with identity labels), both after validate-test + build-image
 - `interop` (platform-interop-tests) after validate-test. The reusable workflow is SHA-pinned but always runs the harness from interop `main`; a cross-repo contract change (like RFC 9457) needs the harness change merged first, and a temporary `platform_<lib>_ref` input while the sibling's PR is open
 - `pr-summary` (PRs: one updated status comment) and `push` (main: demo image → GHCR with branch + `sha-` tags, provenance + SBOM, Cosign keyless sign + verify). The image is the **reference/demo image**, not a production artefact.

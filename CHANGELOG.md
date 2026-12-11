@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **OWASP Dependency-Check in CI and the release gate** (`validate-dependencies.yml`, `.github/scripts/dependency-check.sh`): the CLI at a pinned version and SHA-256 with its experimental Go analyzer on `go.mod`, blocking at CVSS 7; suppressions only in `config/dependency-check-suppressions.xml` (reason, owner, expiry). Same scanner and rules as platform-pades-augmenter and platform-sealing. Needs the secret `NVD_API_KEY`. Trivy and govulncheck stay the primary gates. CI and docs only: no Go code changes.
+
 ### Changed
 
 - **The three `platform_sealing_*` registry entries are `approved`** (`platform_sealing_operations_total`, `platform_sealing_duration_seconds`, `platform_sealing_chain_cache_entries`; they were `proposed` since v2.10.0): observability governance ratified their names, labels and the reason vocabulary. Names, types, labels and label values are unchanged; only the status and the governance note change. platform-sealing no longer gets the "awaits ratification" warning for them, and `obsregistry --strict` no longer reports them. The generated `docs/observability/metric-registry.md` is regenerated.

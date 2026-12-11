@@ -15,6 +15,7 @@ const rows = [
   ['Tests & race detector', 'validate-test'],
   ['Image build + Dockerfile lint', 'build-image'],
   ['Coverage ≥ 98%',         'validate-test'],
+  ['OWASP Dependency-Check (CVSS ≥ 7)', 'validate-dependencies'],
   ['Trivy CVE scan',         'trivy'],
   ['Smoke tests',            'smoke'],
   ['Code quality + observability standard', 'validate-quality'],
