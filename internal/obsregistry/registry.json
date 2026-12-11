@@ -1610,7 +1610,7 @@
       "tier": "platform",
       "owner": "platform-sealing",
       "type": "counter",
-      "status": "proposed",
+      "status": "approved",
       "help": "One per public call of the platform-sealing library, by operation, outcome and reason. reason is empty when outcome=success; otherwise a library failure class, or unknown for an error outside the library's taxonomy.",
       "labels": [
         "operation",
@@ -1658,7 +1658,7 @@
       },
       "aggregation": "Error ratio: sum by (domain, service, operation) (rate(platform_sealing_operations_total{outcome=\"error\"}[5m])) / sum by (domain, service, operation) (rate(platform_sealing_operations_total[5m])).",
       "cardinality": "operation (7) × outcome (2) × reason (21 + empty). No tenant id, digest or free text is ever a label value.",
-      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Proposed: governance to ratify names, labels and the reason vocabulary. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
+      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Ratified by observability governance (names, labels and the reason vocabulary; approval relayed by the platform-sealing maintainer on 2026-12-12): promoted from proposed. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
     },
     {
       "name": "platform_sealing_duration_seconds",
@@ -1667,7 +1667,7 @@
       "type": "histogram",
       "unit": "seconds",
       "buckets": "request_duration",
-      "status": "proposed",
+      "status": "approved",
       "help": "Wall time of one public call of the platform-sealing library, by operation.",
       "labels": [
         "operation"
@@ -1685,19 +1685,19 @@
       },
       "aggregation": "p99: histogram_quantile(0.99, sum by (le, domain, service, operation) (rate(platform_sealing_duration_seconds_bucket[5m]))).",
       "cardinality": "operation (7) × 17 buckets.",
-      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Proposed: governance to ratify names, labels and the reason vocabulary. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
+      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Ratified by observability governance (names, labels and the reason vocabulary; approval relayed by the platform-sealing maintainer on 2026-12-12): promoted from proposed. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
     },
     {
       "name": "platform_sealing_chain_cache_entries",
       "tier": "platform",
       "owner": "platform-sealing",
       "type": "gauge",
-      "status": "proposed",
+      "status": "approved",
       "help": "Certificate chains cached by the transit client, one per tenant and key version, per process.",
       "labels": [],
       "aggregation": "max by (domain, service) (platform_sealing_chain_cache_entries) — per-process caches.",
       "cardinality": "One series per service instance.",
-      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Proposed: governance to ratify names, labels and the reason vocabulary. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
+      "governance_notes": "Owned by platform-sealing (hand-off docs/observability/handoff-platform-sealing.md, 2026-12-11). Ratified by observability governance (names, labels and the reason vocabulary; approval relayed by the platform-sealing maintainer on 2026-12-12): promoted from proposed. outcome uses the registry enum (success|error), not ok|error as in the hand-off."
     },
     {
       "name": "iam_auth_events_total",

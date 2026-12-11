@@ -15,6 +15,6 @@ error [label-value] platform_sealing_operations_total: label reason="" is outsid
 - **Preferred:** the validator accepts an empty value for a label whose entry documents it as empty (add a flag on the label, or treat an empty value as valid whenever the help says so). No change in what `platform-sealing` emits.
 - Or give the success case a listed value such as `none`. That changes the series `platform-sealing` emits, so tell us and we change it in one commit.
 
-## Still with governance
+## Ratified
 
-The three `platform_sealing_*` entries are `proposed`. Ratification does not change anything `platform-sealing` does.
+The three `platform_sealing_*` entries are `approved` (2026-12-12; unreleased until the next gincommon release). Ratification did not change anything `platform-sealing` does: names, labels and values are as proposed.
