@@ -70,7 +70,8 @@ type Metric struct {
 	Labels  []string `json:"labels"`
 	// LabelValues narrows a label's vocabulary for this metric (e.g. the
 	// operation values one metric can take). Every value must also satisfy
-	// the label's global definition.
+	// the label's global definition, except "", which documents that the
+	// label is empty on some series (a reason on success).
 	LabelValues     map[string][]string `json:"label_values,omitempty"`
 	Aggregation     string              `json:"aggregation,omitempty"`
 	Cardinality     string              `json:"cardinality,omitempty"`
@@ -298,7 +299,10 @@ func (r *Registry) checkEntry(m *Metric) []error {
 				continue
 			}
 			for _, v := range m.LabelValues[l] {
-				if def := r.Labels[l]; def != nil && !def.Allows(v) {
+				// "" documents that the label is empty on some series (e.g. a
+				// reason on success); Prometheus treats it as an absent label,
+				// so it is exempt from the global vocabulary.
+				if def := r.Labels[l]; v != "" && def != nil && !def.Allows(v) {
 					fail("label_values %s=%q is outside the label vocabulary", l, v)
 				}
 			}

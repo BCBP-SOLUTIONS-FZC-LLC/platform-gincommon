@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A registry entry can document an empty label value** (platform-sealing follow-up): `label_values` may list `""` for a label that is empty on some series, and the validator then accepts it for that label only (other labels stay strict; an unlisted empty value is still reported). `platform_sealing_operations_total` lists `""` for `reason`, so a successful call (`outcome="success"`, `reason=""`) is no longer reported as `label reason="" is outside the vocabulary`. What `platform-sealing` emits is unchanged. The registry self-check exempts `""` from the label's global pattern, and the inventory renders it as `""`.
+
 ## [2.10.0] - 2026-12-11
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive (`SetSpanAttribute`, three proposed `platform_sealing_*` registry entries and the `platform-sealing` library value) plus security fixes (toolchain go1.27.5, `x/net` v0.64.0, re-pinned base images). Nothing changes for existing services; consumers should build with go1.26.12 or go1.27.5 or newer (the `go 1.26.0` directive is unchanged). Closes the platform-sealing hand-off. platform-fastapicommon must re-vendor the registry before Python code uses `library="platform-sealing"`.

@@ -100,7 +100,14 @@ func codeList(items []string) string {
 	if len(items) == 0 {
 		return "-"
 	}
-	return "`" + strings.Join(items, "`, `") + "`"
+	shown := make([]string, len(items))
+	for i, it := range items {
+		if it == "" {
+			it = `""`
+		}
+		shown[i] = it
+	}
+	return "`" + strings.Join(shown, "`, `") + "`"
 }
 
 func cell(s string) string { return strings.ReplaceAll(s, "|", `\|`) }
