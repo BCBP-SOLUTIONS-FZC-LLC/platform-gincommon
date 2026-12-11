@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Compatibility (`VERSIONING.md`, `CONTRIBUTING.md`): the module is verified on Go 1.26 and Go 1.27.
+- **`govulncheck` pin v1.1.4 → v1.11.0** (`make vuln-check`): v1.1.4 bundles `x/tools` v0.29.0, whose SSA builder panics on the Go 1.27 standard library (`unexpected expr: *ast.KeyValueExpr`), which failed the Quality job under the go1.27.5 toolchain.
 - **CI: `validate-test` gains a `test (go 1.26)` job** that runs the suite under `-race` on the latest Go 1.26.x (`GOTOOLCHAIN=local`), alongside the existing job on the `go.mod` toolchain, so the `go 1.26.0` floor stays tested.
 
 ## [2.9.0] - 2026-12-04

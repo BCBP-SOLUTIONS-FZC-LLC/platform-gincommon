@@ -166,7 +166,7 @@ mod-verify:
 # new govulncheck release cannot change CI behaviour unannounced.
 .PHONY: vuln-check
 vuln-check:
-	$(GO) run golang.org/x/vuln/cmd/govulncheck@v1.1.4 ./internal/... ./pkg/...
+	$(GO) run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./internal/... ./pkg/...
 
 # vulncheck: historical name, kept for scripts and docs that use it.
 .PHONY: vulncheck
