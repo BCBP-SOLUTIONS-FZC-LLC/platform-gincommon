@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Versioning:** a MINOR release on the `/v2` module path: three proposed registry entries, two vocabulary values and one description change (additive). Existing services are unaffected. platform-fastapicommon must re-vendor `registry.json` before `platform-encryption-py` can use the new names or `library="platform-encryption-py"`.
+
+### Added
+
+- **platform-encryption hand-off (PE-OQ-9)**: three `proposed` Tier 1 entries owned by `platform-encryption`: `platform_encryption_operations_total` (`operation`, `outcome`, `reason`; empty `reason` on success), `platform_encryption_duration_seconds` (`operation`, `request_duration` buckets) and `platform_encryption_decrypt_failures_total` (`reason`). `platform-encryption` and `platform-encryption-py` are valid `library` values. The `platform_dependency_request_seconds` help and governance note list the platform-encryption OpenBao transit operations (`login, encrypt, decrypt, datakey, hmac, keys, config, delete`) under the shared `dependency="openbao"`. `docs/observability/metric-registry.md` is regenerated.
+
 ## [2.10.2] - 2026-12-12
 
 > **Versioning:** a PATCH release on the /v2 module path: the registry status of three metrics changes and CI gains a dependency scan. No API or metric changes for existing services.
