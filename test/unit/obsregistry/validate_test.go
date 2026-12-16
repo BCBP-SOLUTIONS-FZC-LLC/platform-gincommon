@@ -242,6 +242,17 @@ func TestValidateText_PlatformEncryption(t *testing.T) {
 		"platform_encryption_operations_total{" + ids + `,operation="decrypt_batch",outcome="error",reason="tampered"} 1` + "\n" +
 		"# TYPE platform_encryption_decrypt_failures_total counter\n" +
 		"platform_encryption_decrypt_failures_total{" + ids + `,reason="tampered"} 1` + "\n" +
+		"# TYPE platform_encryption_duration_seconds histogram\n" +
+		"platform_encryption_duration_seconds_bucket{" + ids + `,operation="datakey",le="+Inf"} 1` + "\n" +
+		"platform_encryption_duration_seconds_count{" + ids + `,operation="datakey"} 1` + "\n" +
+		"platform_encryption_duration_seconds_sum{" + ids + `,operation="datakey"} 0.02` + "\n" +
+		"# TYPE platform_dependency_request_seconds histogram\n" +
+		"platform_dependency_request_seconds_bucket{" + ids + `,dependency="openbao",operation="decrypt",outcome="success",le="+Inf"} 1` + "\n" +
+		"platform_dependency_request_seconds_count{" + ids + `,dependency="openbao",operation="decrypt",outcome="success"} 1` + "\n" +
+		"platform_dependency_request_seconds_sum{" + ids + `,dependency="openbao",operation="decrypt",outcome="success"} 0.01` + "\n" +
+		"platform_dependency_request_seconds_bucket{" + ids + `,dependency="openbao",operation="config",outcome="error",le="+Inf"} 1` + "\n" +
+		"platform_dependency_request_seconds_count{" + ids + `,dependency="openbao",operation="config",outcome="error"} 1` + "\n" +
+		"platform_dependency_request_seconds_sum{" + ids + `,dependency="openbao",operation="config",outcome="error"} 0.01` + "\n" +
 		"# TYPE platform_library_info gauge\n" +
 		"platform_library_info{" + ids + `,library="platform-encryption",library_version="v0.1.0"} 1` + "\n" +
 		"platform_library_info{" + ids + `,library="platform-encryption-py",library_version="v0.1.0"} 1` + "\n"

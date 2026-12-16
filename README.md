@@ -17,7 +17,7 @@ The platform's shared **Gin HTTP and gRPC middleware library**: the transport-la
 | `RequestContext{TenantID, UserID, Roles, TraceID, ClientIP}` in Gin and Go contexts | Business authorization policy — production services implement `Authorizer`; `NewDemoRBAC()` is reference-only |
 | The standard error envelope `{error, status, trace_id, request_id}` and `X-Trace-ID`/`X-Request-ID` response headers | Request-body binding, business validation, domain error mapping |
 | `platform_http_*`, `platform_grpc_*`, `platform_build_info` collectors with `{domain, service, environment}` injected centrally | Service-specific (Tier 3) metric *definitions* — services declare them, gincommon only validates them |
-| The central Platform Observability Registry (115 entries across six platform libraries) and its enforcement (`pkg/obsregistry`, `cmd/metricslint`) | Messaging metrics *emission* (platform-events) and DB-pool/query metrics (platform-pgcommon) — they emit, the registry governs |
+| The central Platform Observability Registry (139 entries across six platform libraries) and its enforcement (`pkg/obsregistry`, `cmd/metricslint`) | Messaging metrics *emission* (platform-events) and DB-pool/query metrics (platform-pgcommon) — they emit, the registry governs |
 | OpenTelemetry setup: one delegating global `TracerProvider`, `ParentBased` sampling, OTLP/gRPC export, W3C propagation | The collector/Tempo/Prometheus/Loki infrastructure (local stack in `docker-compose.yml` is dev-only) |
 | Outbound propagation: `PropagateHeaders` (trace + request ID, any destination) and opt-in `PropagateIdentityHeaders` / gRPC client interceptors | Retries, circuit breaking, rate limiting (gateway / mesh) |
 | Structured Zap logging with sanitization and redaction | Database access, pooling, RLS (platform-pgcommon); outbox/SNS/SQS (platform-events) |
@@ -214,7 +214,7 @@ The core never imports Gin, gRPC, Prometheus or OpenTelemetry; interfaces in `co
 | **Metrics** | Prometheus `client_golang v1.24.1` | Registered on `prometheus.DefaultRegisterer` unless an isolated registry is passed; `/metrics` uses `ContinueOnError` |
 | **Tracing** | OpenTelemetry `v1.46.0`, OTLP/gRPC exporter | One delegating global provider (its inner SDK provider is swapped atomically); in-process fallback when the exporter cannot be created |
 | **Logging** | Zap `v1.28.0` | JSON in production, console in dev/local; sampling off unless `LOG_SAMPLING=true` |
-| **Registry** | Embedded `registry.json` | 115 entries: 6 `approved`, 52 `proposed`, 57 `removed` (legacy names kept so `metricslint` can name their replacement) |
+| **Registry** | Embedded `registry.json` | 139 entries: 26 `approved`, 55 `proposed`, 1 `deprecated`, 57 `removed` (legacy names kept so `metricslint` can name their replacement) |
 
 ### Sibling platform libraries
 

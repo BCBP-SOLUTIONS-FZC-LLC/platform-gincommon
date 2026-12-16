@@ -46,7 +46,7 @@ graph TD
     end
 
     subgraph registry["Governance  —  internal/obsregistry/"]
-        reg["registry.json (embedded, 115 entries)<br/>Validate · refs scanner · OpenMetrics normaliser · inventory · CLI"]
+        reg["registry.json (embedded, 139 entries)<br/>Validate · refs scanner · OpenMetrics normaliser · inventory · CLI"]
     end
 
     subgraph core["Core  —  internal/core/  (no framework imports)"]
@@ -758,7 +758,7 @@ graph LR
         own["gincommon entries<br/>platform_http_* · platform_grpc_* · platform_build_info<br/>status proposed, pending governance"]
     end
 
-    subgraph registry["internal/obsregistry/registry.json — embedded, 115 entries"]
+    subgraph registry["internal/obsregistry/registry.json — embedded, 139 entries"]
         entries["metrics: 5 approved · 48 proposed · 57 removed (legacy, with replacements)<br/>labels: vocabulary, patterns, max_values, cardinality<br/>prohibited labels (tenant_id, user_id, ...)<br/>bucket presets · owners · governance_notes"]
         parse["Parse: strict — unknown fields, duplicates,<br/>undefined labels/buckets, legacy without replacement"]
     end
