@@ -316,3 +316,24 @@ func TestRegistry_PlatformEncryptionVocabularies(t *testing.T) {
 		}
 	}
 }
+
+// The shared dependency entry has no label_values, so the OpenBao transit
+// operations of platform-encryption are documented only in its help text. Pin
+// that text, since scrape validation cannot (any value passes).
+func TestRegistry_DependencyHelpNamesEncryptionOperations(t *testing.T) {
+	for _, m := range obsregistry.Default().Metrics {
+		if m.Name != "platform_dependency_request_seconds" {
+			continue
+		}
+		if !strings.Contains(m.Help, "platform-encryption") {
+			t.Error("help does not name platform-encryption")
+		}
+		for _, op := range []string{"login", "encrypt", "decrypt", "datakey", "hmac", "keys", "config", "delete"} {
+			if !strings.Contains(m.Help, op) {
+				t.Errorf("help does not name the platform-encryption operation %q", op)
+			}
+		}
+		return
+	}
+	t.Fatal("platform_dependency_request_seconds missing from the registry")
+}
