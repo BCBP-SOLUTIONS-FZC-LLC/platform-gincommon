@@ -1748,7 +1748,7 @@
       },
       "aggregation": "Error ratio: sum by (domain, service, operation) (rate(platform_encryption_operations_total{outcome=\"error\"}[5m])) / sum by (domain, service, operation) (rate(platform_encryption_operations_total[5m])).",
       "cardinality": "operation (11) × outcome (2) × reason (11 + empty). No tenant id, key name, table, row id, ciphertext or free text is ever a label value.",
-      "governance_notes": "Owned by platform-encryption (hand-off docs/observability/handoff-platform-encryption.md, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. outcome uses the registry enum (success|error); reason is empty when outcome=success, as for platform_sealing_operations_total."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. outcome uses the registry enum (success|error); reason is empty when outcome=success, as for platform_sealing_operations_total."
     },
     {
       "name": "platform_encryption_duration_seconds",
@@ -1779,7 +1779,7 @@
       },
       "aggregation": "p99: histogram_quantile(0.99, sum by (le, domain, service, operation) (rate(platform_encryption_duration_seconds_bucket[5m]))).",
       "cardinality": "operation (11) × the request_duration buckets.",
-      "governance_notes": "Owned by platform-encryption (hand-off docs/observability/handoff-platform-encryption.md, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. Same operation vocabulary as platform_encryption_operations_total."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. Same operation vocabulary as platform_encryption_operations_total."
     },
     {
       "name": "platform_encryption_decrypt_failures_total",
@@ -1801,7 +1801,7 @@
       },
       "aggregation": "sum by (domain, service, reason) (rate(platform_encryption_decrypt_failures_total[5m])).",
       "cardinality": "reason (4).",
-      "governance_notes": "Owned by platform-encryption (hand-off docs/observability/handoff-platform-encryption.md, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. The four reasons are a subset of platform_encryption_operations_total's; a whole-call failure is counted there, never here."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. The four reasons are a subset of platform_encryption_operations_total's; a whole-call failure is counted there, never here."
     },
     {
       "name": "iam_auth_events_total",
