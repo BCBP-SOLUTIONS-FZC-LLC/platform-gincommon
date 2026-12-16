@@ -1706,7 +1706,7 @@
       "tier": "platform",
       "owner": "platform-encryption",
       "type": "counter",
-      "status": "proposed",
+      "status": "approved",
       "help": "One per public call of platform-encryption, by operation, outcome (success, error) and bounded reason. reason is empty when outcome=success.",
       "labels": [
         "operation",
@@ -1748,7 +1748,7 @@
       },
       "aggregation": "Error ratio: sum by (domain, service, operation) (rate(platform_encryption_operations_total{outcome=\"error\"}[5m])) / sum by (domain, service, operation) (rate(platform_encryption_operations_total[5m])).",
       "cardinality": "operation (11) × outcome (2) × reason (11 + empty). No tenant id, key name, table, row id, ciphertext or free text is ever a label value.",
-      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. outcome uses the registry enum (success|error); reason is empty when outcome=success, as for platform_sealing_operations_total."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Ratified by observability governance (names, labels and the reason vocabulary; approval relayed on 2026-12-16): promoted from proposed. outcome uses the registry enum (success|error); reason is empty when outcome=success, as for platform_sealing_operations_total."
     },
     {
       "name": "platform_encryption_duration_seconds",
@@ -1757,7 +1757,7 @@
       "type": "histogram",
       "unit": "seconds",
       "buckets": "request_duration",
-      "status": "proposed",
+      "status": "approved",
       "help": "Wall time of one public call of platform-encryption, by operation, including retries and batch splitting.",
       "labels": [
         "operation"
@@ -1779,14 +1779,14 @@
       },
       "aggregation": "p99: histogram_quantile(0.99, sum by (le, domain, service, operation) (rate(platform_encryption_duration_seconds_bucket[5m]))).",
       "cardinality": "operation (11) × the request_duration buckets.",
-      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the operation vocabulary await observability governance. Same operation vocabulary as platform_encryption_operations_total."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Ratified by observability governance (names, labels and the operation vocabulary; approval relayed on 2026-12-16): promoted from proposed. Same operation vocabulary as platform_encryption_operations_total."
     },
     {
       "name": "platform_encryption_decrypt_failures_total",
       "tier": "platform",
       "owner": "platform-encryption",
       "type": "counter",
-      "status": "proposed",
+      "status": "approved",
       "help": "Classified decrypt failures per item or object part, counted once by the layer that finalises the class (the transit adapter for batch items, the envelope reader for parts). A whole-call failure is not multiplied by batch size.",
       "labels": [
         "reason"
@@ -1801,7 +1801,7 @@
       },
       "aggregation": "sum by (domain, service, reason) (rate(platform_encryption_decrypt_failures_total[5m])).",
       "cardinality": "reason (4).",
-      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Proposed: names, labels and the reason vocabulary await observability governance. The four reasons are a subset of platform_encryption_operations_total's; a whole-call failure is counted there, never here."
+      "governance_notes": "Owned by platform-encryption (platform-encryption hand-off PE-OQ-9, 2026-12-16). Ratified by observability governance (names, labels and the reason vocabulary; approval relayed on 2026-12-16): promoted from proposed. The four reasons are a subset of platform_encryption_operations_total's; a whole-call failure is counted there, never here."
     },
     {
       "name": "iam_auth_events_total",
