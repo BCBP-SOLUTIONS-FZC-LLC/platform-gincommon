@@ -232,3 +232,108 @@ func TestValidateText_DocumentedEmptyLabelValue(t *testing.T) {
 		t.Fatalf("empty operation accepted: %v", rep.Findings)
 	}
 }
+
+// platform-encryption hand-off (PE-OQ-9): the three Tier 1 entries, the
+// library values and the shared OpenBao dependency validate a representative
+// scrape without errors; values outside a vocabulary are still reported.
+func TestValidateText_PlatformEncryption(t *testing.T) {
+	scrape := "# TYPE platform_encryption_operations_total counter\n" +
+		"platform_encryption_operations_total{" + ids + `,operation="encrypt",outcome="success",reason=""} 5` + "\n" +
+		"platform_encryption_operations_total{" + ids + `,operation="decrypt_batch",outcome="error",reason="tampered"} 1` + "\n" +
+		"# TYPE platform_encryption_decrypt_failures_total counter\n" +
+		"platform_encryption_decrypt_failures_total{" + ids + `,reason="tampered"} 1` + "\n" +
+		"# TYPE platform_encryption_duration_seconds histogram\n" +
+		"platform_encryption_duration_seconds_bucket{" + ids + `,operation="datakey",le="+Inf"} 1` + "\n" +
+		"platform_encryption_duration_seconds_count{" + ids + `,operation="datakey"} 1` + "\n" +
+		"platform_encryption_duration_seconds_sum{" + ids + `,operation="datakey"} 0.02` + "\n" +
+		"# TYPE platform_dependency_request_seconds histogram\n" +
+		"platform_dependency_request_seconds_bucket{" + ids + `,dependency="openbao",operation="decrypt",outcome="success",le="+Inf"} 1` + "\n" +
+		"platform_dependency_request_seconds_count{" + ids + `,dependency="openbao",operation="decrypt",outcome="success"} 1` + "\n" +
+		"platform_dependency_request_seconds_sum{" + ids + `,dependency="openbao",operation="decrypt",outcome="success"} 0.01` + "\n" +
+		"platform_dependency_request_seconds_bucket{" + ids + `,dependency="openbao",operation="config",outcome="error",le="+Inf"} 1` + "\n" +
+		"platform_dependency_request_seconds_count{" + ids + `,dependency="openbao",operation="config",outcome="error"} 1` + "\n" +
+		"platform_dependency_request_seconds_sum{" + ids + `,dependency="openbao",operation="config",outcome="error"} 0.01` + "\n" +
+		"# TYPE platform_library_info gauge\n" +
+		"platform_library_info{" + ids + `,library="platform-encryption",library_version="v0.1.0"} 1` + "\n" +
+		"platform_library_info{" + ids + `,library="platform-encryption-py",library_version="v0.1.0"} 1` + "\n"
+	rep := validate(t, scrape, obsregistry.Options{})
+	for _, f := range rep.Findings {
+		if f.Severity == obsregistry.SeverityError {
+			t.Errorf("unexpected error: %v", f)
+		}
+	}
+
+	bad := "# TYPE platform_encryption_operations_total counter\n" +
+		"platform_encryption_operations_total{" + ids + `,operation="nope",outcome="success",reason=""} 1` + "\n" +
+		"# TYPE platform_encryption_decrypt_failures_total counter\n" +
+		"platform_encryption_decrypt_failures_total{" + ids + `,reason="timeout"} 1` + "\n"
+	rep = validate(t, bad, obsregistry.Options{})
+	if !hasFinding(rep, obsregistry.SeverityError, obsregistry.RuleLabelValue, "platform_encryption_operations_total", `operation="nope"`) {
+		t.Errorf("unknown operation accepted: %v", rep.Findings)
+	}
+	if !hasFinding(rep, obsregistry.SeverityError, obsregistry.RuleLabelValue, "platform_encryption_decrypt_failures_total", `reason="timeout"`) {
+		t.Errorf("reason outside the four failure classes accepted: %v", rep.Findings)
+	}
+}
+
+// The decrypt-failure reasons are a subset of the operation reasons, and both
+// entries share one operation vocabulary with the duration histogram.
+func TestRegistry_PlatformEncryptionVocabularies(t *testing.T) {
+	reg := obsregistry.Default()
+	var ops, dur, fail *obsregistry.Metric
+	for i := range reg.Metrics {
+		switch reg.Metrics[i].Name {
+		case "platform_encryption_operations_total":
+			ops = &reg.Metrics[i]
+		case "platform_encryption_duration_seconds":
+			dur = &reg.Metrics[i]
+		case "platform_encryption_decrypt_failures_total":
+			fail = &reg.Metrics[i]
+		}
+	}
+	if ops == nil || dur == nil || fail == nil {
+		t.Fatal("platform_encryption_* entries missing from the registry")
+	}
+	in := func(list []string, v string) bool {
+		for _, x := range list {
+			if x == v {
+				return true
+			}
+		}
+		return false
+	}
+	for _, r := range fail.LabelValues["reason"] {
+		if !in(ops.LabelValues["reason"], r) {
+			t.Errorf("failure reason %q not an operations reason", r)
+		}
+	}
+	if len(dur.LabelValues["operation"]) != len(ops.LabelValues["operation"]) {
+		t.Error("duration and operations disagree on the operation vocabulary")
+	}
+	for _, o := range ops.LabelValues["operation"] {
+		if !in(dur.LabelValues["operation"], o) {
+			t.Errorf("operation %q missing from duration", o)
+		}
+	}
+}
+
+// The shared dependency entry has no label_values, so the OpenBao transit
+// operations of platform-encryption are documented only in its help text. Pin
+// that text, since scrape validation cannot (any value passes).
+func TestRegistry_DependencyHelpNamesEncryptionOperations(t *testing.T) {
+	for _, m := range obsregistry.Default().Metrics {
+		if m.Name != "platform_dependency_request_seconds" {
+			continue
+		}
+		if !strings.Contains(m.Help, "platform-encryption") {
+			t.Error("help does not name platform-encryption")
+		}
+		for _, op := range []string{"login", "encrypt", "decrypt", "datakey", "hmac", "keys", "config", "delete"} {
+			if !strings.Contains(m.Help, op) {
+				t.Errorf("help does not name the platform-encryption operation %q", op)
+			}
+		}
+		return
+	}
+	t.Fatal("platform_dependency_request_seconds missing from the registry")
+}

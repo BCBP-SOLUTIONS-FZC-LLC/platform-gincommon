@@ -303,7 +303,7 @@ Since v2.0.0: an RFC 9457 problem, `pkg/problem.Problem` (`type`, `title`, `stat
 | `exempt_prefixes` | `go_`, `process_`, `promhttp_`, `python_` (runtime collectors, not validated) |
 | `bucket_presets` | `request_duration`, `payload_size`, `dependency_request`, `message_processing`, `event_propagation`, `db_query`, `db_pool_acquire` (all seven) |
 | `labels` | 24 label definitions: `description`, `values` or `pattern`, `max_values`, `cardinality` |
-| `metrics` | 115 entries: `name`, `tier`, `domain`, `type`, `help`, `labels`, `label_values`, `buckets`, `unit`, `aggregation`, `cardinality`, `status` (`approved`/`proposed`/`deprecated`/`removed`), `owner`, `replacements`, `sunset`, `governance_notes`. Today: 5 `approved`, 52 `proposed` (44 platform + 8 domain), 57 `removed` (legacy); no entry is `deprecated` |
+| `metrics` | 139 entries: `name`, `tier`, `domain`, `type`, `help`, `labels`, `label_values`, `buckets`, `unit`, `aggregation`, `cardinality`, `status` (`approved`/`proposed`/`deprecated`/`removed`), `owner`, `replacements`, `sunset`, `governance_notes`. Today: 26 `approved`, 55 `proposed` (47 platform + 8 domain), 1 `deprecated`, 57 `removed` (legacy) |
 
 Key label vocabularies:
 
