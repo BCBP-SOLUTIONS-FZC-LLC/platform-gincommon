@@ -294,6 +294,11 @@ func TestRegistry_PlatformEncryptionVocabularies(t *testing.T) {
 	if ops == nil || dur == nil || fail == nil {
 		t.Fatal("platform_encryption_* entries missing from the registry")
 	}
+	for _, m := range []*obsregistry.Metric{ops, dur, fail} {
+		if m.Status != "approved" {
+			t.Errorf("%s status = %q, want approved (ratified by governance)", m.Name, m.Status)
+		}
+	}
 	in := func(list []string, v string) bool {
 		for _, x := range list {
 			if x == v {
