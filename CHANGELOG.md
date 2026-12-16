@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> **Versioning:** a MINOR release on the `/v2` module path: three proposed registry entries, two vocabulary values and one description change (additive). Existing services are unaffected. platform-fastapicommon must re-vendor `registry.json` before `platform-encryption-py` can use the new names or `library="platform-encryption-py"`.
+## [2.11.0] - 2026-12-16
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (three proposed registry entries, two vocabulary values and one description change). Nothing changes for existing services. platform-fastapicommon must re-vendor `registry.json` before `platform-encryption-py` can use the new names or `library="platform-encryption-py"`.
 
 ### Added
 
