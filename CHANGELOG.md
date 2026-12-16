@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.11.1] - 2026-12-16
+
 > **Versioning:** a PATCH release on the `/v2` module path: the registry status of three metrics changes. No API or metric changes for existing services.
 
 ### Changed
