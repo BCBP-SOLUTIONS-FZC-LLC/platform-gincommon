@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (nine `approved` registry entries, four labels, two bucket presets, two amendments). Nothing changes for existing services. platform-fastapicommon must re-vendor `registry.json`.
+
+### Added
+
+- **platform-reactcommon Tier 1 submission** (`@bcbp-solutions-fzc-llc/frontend-sdk`), ratified by observability governance: nine `approved` entries: `platform_web_vitals_seconds`, `platform_web_vital_ratings_total`, `platform_web_http_client_duration_seconds`, `platform_web_http_client_failures_total`, `platform_web_http_stream_duration_seconds` and `platform_web_http_stream_failures_total` (streamed `ApiClient.stream` responses), `platform_web_remote_load_seconds`, `platform_web_remote_load_failures_total`, `platform_web_errors_total`. New labels `page_route`, `mfe`, `vital`, `rating`; new bucket presets `web_vitals` and `web_stream` (1 to 300 s).
+
+### Changed
+
+- `platform_telemetry_label_overflow_total`: the `label` label also takes `page_route` and `mfe` (platform-reactcommon is an additional emitter); help generalised. The `route` label description also covers the browser SDK's call template; no server value changes. `docs/observability/metric-registry.md` is regenerated.
+
 ## [2.11.1] - 2026-12-16
 
 > **Versioning:** a PATCH release on the `/v2` module path: the registry status of three metrics changes. No API or metric changes for existing services.
