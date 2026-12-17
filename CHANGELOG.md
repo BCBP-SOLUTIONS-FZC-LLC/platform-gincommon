@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.12.0] - 2026-12-18
+
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (nine `approved` registry entries, four labels, two bucket presets, two amendments). Nothing changes for existing services. platform-fastapicommon must re-vendor `registry.json`.
 
 ### Added
