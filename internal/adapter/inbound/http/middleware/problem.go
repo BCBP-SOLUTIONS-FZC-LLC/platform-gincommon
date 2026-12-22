@@ -132,7 +132,7 @@ func WriteProblem(c *gin.Context, perr *problem.Error) {
 	s := problemSettings(c)
 	b := problem.BuilderFor(perr).
 		TypeBase(s.TypeBase).
-		Instance(c.Request.URL.Path).
+		Instance(c.Request.URL.EscapedPath()).
 		TraceID(problemTraceID(c))
 	if rc, ok := verifiedRequestContext(c); ok && rc.TenantID != "" {
 		b.TenantID(rc.TenantID)
@@ -150,7 +150,7 @@ func WriteProblem(c *gin.Context, perr *problem.Error) {
 		logDroppedExtensions(s, p)
 	}
 	c.Data(p.Status, problem.ContentType, body)
-	logProblem(s, p)
+	logProblem(s, p, perr)
 	if perr.Unclassified() {
 		metrics.RecordUnclassifiedError(metrics.TransportHTTP) // recorded even without a logger
 		logUnclassified(c, s, p, perr.Err)
@@ -189,11 +189,13 @@ func verifiedRequestContext(c *gin.Context) (*domain.RequestContext, bool) {
 }
 
 // logProblem emits one warn-level "problem response" entry with the platform's
-// problem fields (the same names and level as platform-pgcommon-py). It never logs
+// problem fields (the same names and level as platform-pgcommon-py). A classified
+// 5xx with a cause also carries the Go types along its chain (error_type,
+// error_chain), never the cause's text. It never logs
 // the detail, the instance, headers or identity beyond the verified tenant. The
 // response is already written; a panicking logger is ignored so it cannot turn the
 // problem into an aborted connection.
-func logProblem(s ProblemSettings, p problem.Problem) {
+func logProblem(s ProblemSettings, p problem.Problem, perr *problem.Error) {
 	if s.Logger == nil {
 		return
 	}
@@ -209,6 +211,10 @@ func logProblem(s ProblemSettings, p problem.Problem) {
 	}
 	if p.TenantID != "" {
 		fields["tenantId"] = p.TenantID
+	}
+	// An unclassified 500 logs these in its own "unclassified error" entry.
+	if p.Status >= http.StatusInternalServerError && perr.Err != nil && !perr.Unclassified() {
+		addErrorTypes(fields, perr.Err)
 	}
 	s.Logger.Warn("problem response", service.Sanitize(fields))
 }
@@ -260,11 +266,16 @@ func logUnclassified(c *gin.Context, s ProblemSettings, p problem.Problem, cause
 	if s.Service != "" {
 		fields["service"] = s.Service
 	}
+	addErrorTypes(fields, cause)
+	s.Logger.Error("unclassified error", fields)
+}
+
+// addErrorTypes records the Go types along cause's chain, never its text.
+func addErrorTypes(fields map[string]any, cause error) {
 	if chain := problem.ErrorChainTypes(cause, problem.MaxErrorChain); len(chain) > 0 {
 		fields["error_type"] = chain[0]
 		fields["error_chain"] = chain
 	}
-	s.Logger.Error("unclassified error", fields)
 }
 
 // handlerOperation trims a Gin handler name to package.Func (the import path and

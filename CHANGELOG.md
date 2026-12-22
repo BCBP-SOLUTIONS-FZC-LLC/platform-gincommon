@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+> **Versioning:** proposed as MINOR (v2.13.0). New API is additive; four behaviours change (marked below).
+
+### Added
+
+- `PushAddMetrics` (HTTP POST: replaces only the pushed metric names), `PushConfig.Gatherer`, `NewMetricsRegistry()` and `MetricsRegistry`.
+- `StrictShouldBindJSONWith(c, obj, StrictOptions{ExactFieldNames, MaxFieldNameLength})`.
+- The `problem response` entry of a classified 5xx with a cause carries `error_type` and `error_chain` (Go types only, never the error text).
+- `metricslint refs` reports each directory argument that holds no alerting or recording rule; `-require-rules` makes that exit 1.
+
+### Changed
+
+- **Behaviour:** `NewShared{Counter,Gauge,Histogram}Vec` return the collector already registered, with a nil error, when name, help, constant labels and label order match, and for a histogram the buckets too; other buckets are an error. They used to return a duplicate-registration error.
+- **Behaviour:** `ShouldBindJSON`, `ShouldBind` and the strict bindings answer a body of the wrong top-level type with "The request body must be an object." (or "an array."), not "not valid JSON". A `null` body and `c.Error` binding errors are unchanged.
+- **Behaviour:** unknown field names and map keys in `validationErrors` are cut to 64 characters, and a whole field path to 256.
+- `platform_dependency_request_seconds` help no longer lists the platform-encryption operations (now in `governance_notes`), so it matches the text platform-events v2.6.0 and platform-audit v0.1.3 register. platform-fastapicommon must re-vendor the registry.
+
+### Fixed
+
+- **Behaviour:** the problem member `instance` is the escaped path as received, so `%2F` is no longer shown as `/`. platform-fastapicommon still sends the decoded path.
+
 ## [2.12.0] - 2026-12-18
 
 > **Versioning:** a MINOR release on the `/v2` module path: additive only (nine `approved` registry entries, four labels, two bucket presets, two amendments). Nothing changes for existing services. platform-fastapicommon must re-vendor `registry.json`.

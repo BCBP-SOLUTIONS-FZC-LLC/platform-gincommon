@@ -24,10 +24,12 @@ Usage:
       URL, or stdin; -url and files are mutually exclusive): namespace
       classification, naming, suffixes, required labels, registry compliance,
       label vocabulary and cardinality.
-  metricslint refs [-deny-deprecated] [-ext list] [-registry file] path ...
+  metricslint refs [-deny-deprecated] [-require-rules] [-ext list] [-registry file] path ...
       Scan dashboards, alert/recording rules, SLOs, HPA manifests and runbooks
       for legacy metric names (with replacements) and unregistered platform_* names.
       Directories are walked recursively, skipping .git, node_modules and vendor.
+      A directory with no alerting or recording rule is reported; -require-rules
+      makes that exit 1.
       An unreadable path (or a file over 64 MiB) is reported as an error finding,
       the scan continues, and the exit code is 2 after all findings are printed.
   metricslint registry [-registry file]
@@ -75,6 +77,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "refs":
 		deny := fset.Bool("deny-deprecated", false, "fail on legacy metric references (after dashboards/alerts are migrated)")
 		exts := fset.String("ext", defaultRefExtensions, "comma-separated file extensions scanned in directories")
+		requireRules := fset.Bool("require-rules", false, "fail when a directory holds no alerting or recording rule")
 		run = func() (int, error) {
 			reg, err := loadRegistry(*registryPath)
 			if err != nil {
@@ -83,7 +86,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			if fset.NArg() == 0 {
 				return 2, errors.New("refs: at least one path is required")
 			}
-			return runRefs(reg, fset.Args(), strings.Split(*exts, ","), *deny, stdout)
+			return runRefs(reg, fset.Args(), strings.Split(*exts, ","), *deny, *requireRules, stdout)
 		}
 	case "registry":
 		run = func() (int, error) {
@@ -233,17 +236,21 @@ const maxScrapeBytes = 64 << 20
 // vendored third-party trees.
 var skipDirs = map[string]bool{".git": true, "node_modules": true, "vendor": true}
 
-func runRefs(reg *Registry, paths, exts []string, denyDeprecated bool, stdout io.Writer) (int, error) {
+func runRefs(reg *Registry, paths, exts []string, denyDeprecated, requireRules bool, stdout io.Writer) (int, error) {
 	var refs []Reference
-	ioErrs := 0
+	ioErrs, scanned, rules := 0, 0, 0
+	var ruleless []string
 	scan := func(path string) error {
 		f, err := os.Open(path)
 		if err != nil {
 			return err
 		}
 		defer func() { _ = f.Close() }()
-		found, err := reg.ScanReferences(path, f)
+		var content bytes.Buffer
+		found, err := reg.ScanReferences(path, io.TeeReader(f, &content))
 		refs = append(refs, found...)
+		scanned++
+		rules += len(ruleRE.FindAllIndex(content.Bytes(), -1))
 		return err
 	}
 	// unreadable records an entry that could not be read (or exceeded the
@@ -266,6 +273,7 @@ func runRefs(reg *Registry, paths, exts []string, denyDeprecated bool, stdout io
 			}
 			continue
 		}
+		scannedBefore, rulesBefore := scanned, rules
 		// The walk callback never returns an error other than fs.SkipDir, so
 		// WalkDir itself cannot fail here.
 		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -289,6 +297,9 @@ func runRefs(reg *Registry, paths, exts []string, denyDeprecated bool, stdout io
 			}
 			return nil
 		})
+		if rules == rulesBefore {
+			ruleless = append(ruleless, fmt.Sprintf("%s: no alerting or recording rules found (%d files scanned)", root, scanned-scannedBefore))
+		}
 	}
 
 	errs, warns := 0, 0
@@ -303,11 +314,14 @@ func runRefs(reg *Registry, paths, exts []string, denyDeprecated bool, stdout io
 		}
 		_, _ = fmt.Fprintln(stdout, ref)
 	}
+	for _, msg := range ruleless {
+		_, _ = fmt.Fprintln(stdout, msg)
+	}
 	_, _ = fmt.Fprintf(stdout, "%d references: %d errors, %d warnings\n", len(refs), errs, warns)
 	if ioErrs > 0 {
 		return 2, fmt.Errorf("refs: %d path(s) could not be read", ioErrs)
 	}
-	if errs > 0 {
+	if errs > 0 || (requireRules && len(ruleless) > 0) {
 		return 1, nil
 	}
 	return 0, nil

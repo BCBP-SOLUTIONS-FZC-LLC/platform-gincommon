@@ -73,7 +73,7 @@ func BindingError(err error) *problem.Error {
 //	}
 func ShouldBindJSON(c *gin.Context, obj any) error {
 	if err := c.ShouldBindJSON(obj); err != nil {
-		return middleware.BindingError(err)
+		return middleware.BindingErrorFor(err, obj)
 	}
 	return nil
 }
@@ -83,17 +83,31 @@ func ShouldBindJSON(c *gin.Context, obj any) error {
 // are a 400 validation-failed with one validationErrors entry each (JSON path,
 // message "is not a known field"; sorted, at most 20); trailing data is a 400 with
 // the fixed detail "The request body has data after the JSON value.". Everything
-// else is as ShouldBindJSON. Fields of types with custom (JSON or text)
+// else is as ShouldBindJSON. Letter case is ignored when matching names (see
+// StrictShouldBindJSONWith), and an echoed name is cut to 64 characters. Fields of types with custom (JSON or text)
 // unmarshalling are not inspected.
 func StrictShouldBindJSON(c *gin.Context, obj any) error {
 	return middleware.StrictBindJSON(c, obj)
+}
+
+// StrictOptions tunes StrictShouldBindJSONWith: ExactFieldNames refuses a name that
+// differs only in letter case; MaxFieldNameLength is how many characters of a
+// client-chosen name the problem echoes (zero is 64). The zero value behaves as
+// StrictShouldBindJSON.
+type StrictOptions = middleware.StrictOptions
+
+// StrictShouldBindJSONWith is StrictShouldBindJSON with options:
+//
+//	err := gincommon.StrictShouldBindJSONWith(c, &req, gincommon.StrictOptions{ExactFieldNames: true})
+func StrictShouldBindJSONWith(c *gin.Context, obj any, opts StrictOptions) error {
+	return middleware.StrictBindJSONWith(c, obj, opts)
 }
 
 // ShouldBind binds the request (by Content-Type and method) into obj and returns
 // nil or a BindingError.
 func ShouldBind(c *gin.Context, obj any) error {
 	if err := c.ShouldBind(obj); err != nil {
-		return middleware.BindingError(err)
+		return middleware.BindingErrorFor(err, obj)
 	}
 	return nil
 }
