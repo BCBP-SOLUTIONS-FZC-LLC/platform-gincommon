@@ -42,6 +42,10 @@ func SetMaxReferenceFileBytesForTesting(n int64) (restore func()) {
 	return func() { maxReferenceFileBytes.Store(prev) }
 }
 
+// ruleRE matches the line that opens an alerting or recording rule, in a Prometheus
+// rule file, a PrometheusRule resource or a Helm template of either (also as JSON).
+var ruleRE = regexp.MustCompile(`(?m)^\s*(?:-\s*)?["']?(?:alert|record)["']?\s*:`)
+
 var identRE = regexp.MustCompile(`[A-Za-z_:][A-Za-z0-9_:]*`)
 
 // histogramSeriesSuffixes are the per-series suffixes a histogram exposes.

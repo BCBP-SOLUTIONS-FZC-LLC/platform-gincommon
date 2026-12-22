@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"reflect"
+	"regexp"
 	"strings"
 	"sync"
 
@@ -25,7 +26,19 @@ const (
 	DetailTrailingData = "The request body has data after the JSON value."
 	// MessageUnknownField is the fixed message of an unknown field in a strict JSON body.
 	MessageUnknownField = "is not a known field"
+	// DetailNotObject and DetailNotArray are the fixed details of a JSON body
+	// whose top-level value has the wrong type.
+	DetailNotObject = "The request body must be an object."
+	DetailNotArray  = "The request body must be an array."
 )
+
+// DefaultMaxFieldNameLength is how many characters of a client-chosen name (an
+// unknown field or a map key) a validationErrors field path echoes by default.
+const DefaultMaxFieldNameLength = 64
+
+// fieldPathNames bounds a whole field path to this many names of the maximum
+// length, so a deeply nested body cannot inflate the answer either.
+const fieldPathNames = 4
 
 var registerFieldNamesOnce sync.Once
 
@@ -68,8 +81,69 @@ func fieldName(f reflect.StructField) string {
 //     validation-failed with a fixed detail;
 //   - an *http.MaxBytesError is 413 payload-too-large.
 //
+// Client-chosen names in a field path are cut to DefaultMaxFieldNameLength.
+//
 // A nil err returns nil; a *problem.Error is returned unchanged.
 func BindingError(err error) *problem.Error {
+	return bindingError(err, DefaultMaxFieldNameLength)
+}
+
+// BindingErrorFor is BindingError for a body bound into obj. Knowing the target, it
+// answers a body whose top-level value is not the object or array obj takes with
+// DetailNotObject or DetailNotArray instead of DetailInvalidJSON.
+func BindingErrorFor(err error, obj any) *problem.Error {
+	return bindingErrorFor(err, obj, DefaultMaxFieldNameLength)
+}
+
+func bindingErrorFor(err error, obj any, maxName int) *problem.Error {
+	// The target type is what tells a top-level mismatch from a nested one: before
+	// Go 1.27 an array element's mismatch has no field either.
+	var ute *json.UnmarshalTypeError
+	if errors.As(err, &ute) && ute.Field == "" && obj != nil && deref(ute.Type) == deref(reflect.TypeOf(obj)) {
+		switch jsonKind(ute.Type) {
+		case "an object":
+			return validationDetail(DetailNotObject, err)
+		case "an array":
+			return validationDetail(DetailNotArray, err)
+		}
+	}
+	return bindingError(err, maxName)
+}
+
+func deref(t reflect.Type) reflect.Type {
+	for t != nil && t.Kind() == reflect.Pointer {
+		t = t.Elem()
+	}
+	return t
+}
+
+var bracketKeyRE = regexp.MustCompile(`\[[^\]]*\]`)
+
+// cutName cuts s to at most n characters.
+func cutName(s string, n int) string {
+	if len(s) <= n {
+		return s
+	}
+	seen := 0
+	for i := range s {
+		if seen == n {
+			return s[:i]
+		}
+		seen++
+	}
+	return s
+}
+
+// cutPath cuts the map keys of a validator field path ("labels[<key>]") to maxName
+// characters and the whole path to fieldPathNames times that.
+func cutPath(path string, maxName int) string {
+	path = bracketKeyRE.ReplaceAllStringFunc(path, func(k string) string {
+		return "[" + cutName(k[1:len(k)-1], maxName) + "]"
+	})
+	return cutName(path, fieldPathNames*maxName)
+}
+
+func bindingError(err error, maxName int) *problem.Error {
 	if err == nil {
 		return nil
 	}
@@ -88,7 +162,7 @@ func BindingError(err error) *problem.Error {
 	case errors.As(err, &ve):
 		fields := make([]problem.FieldError, 0, len(ve))
 		for _, fe := range ve {
-			fields = append(fields, problem.FieldError{Field: fieldPath(fe), Message: validationMessage(fe)})
+			fields = append(fields, problem.FieldError{Field: cutPath(fieldPath(fe), maxName), Message: validationMessage(fe)})
 		}
 		return problem.NewValidationError(fields...).WithCause(err)
 	case errors.As(err, &ute):
@@ -97,7 +171,7 @@ func BindingError(err error) *problem.Error {
 			return validationDetail(DetailInvalidJSON, err)
 		}
 		return problem.NewValidationError(problem.FieldError{
-			Field: field, Message: "must be " + jsonKind(ute.Type),
+			Field: cutPath(field, maxName), Message: "must be " + jsonKind(ute.Type),
 		}).WithCause(err)
 	case errors.Is(err, io.EOF):
 		return validationDetail(DetailEmptyBody, err)

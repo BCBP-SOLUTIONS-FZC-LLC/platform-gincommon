@@ -4,12 +4,16 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math"
 	"net/http"
 	"os"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
+	dto "github.com/prometheus/client_model/go"
 
 	"github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2/internal/adapter/outbound/metrics"
 	"github.com/BCBP-SOLUTIONS-FZC-LLC/platform-gincommon/v2/internal/obsregistry"
@@ -57,6 +61,13 @@ type HistogramVec = prometheus.HistogramVec
 
 // Gatherer collects registered metrics, e.g. for obsregistry validation in tests.
 type Gatherer = prometheus.Gatherer
+
+// MetricsRegistry is an isolated registry: both a Registerer and a Gatherer.
+type MetricsRegistry = prometheus.Registry
+
+// NewMetricsRegistry returns an empty registry, for metrics pushed on their own
+// (PushConfig.Gatherer) or kept apart in tests.
+func NewMetricsRegistry() *MetricsRegistry { return prometheus.NewRegistry() }
 
 // MetricsGatherer returns the Gatherer behind MetricsRegisterer (the default
 // gatherer when the registerer is not one). Validate it in a service's tests
@@ -169,13 +180,18 @@ func NewHistogramVec(reg Registerer, name, help string, buckets []float64, label
 // platform_messages_processed_total or iam_auth_events_total) with the
 // registry's help text and label names, in registry order. Call it after
 // ObservabilityMiddlewares. reg nil means MetricsRegisterer.
+//
+// If reg already holds the same collector (registered by this constructor or by
+// another platform library), it is returned and the error is nil. "Same" means the
+// same name, help, constant labels, label names in the same order and, for a
+// histogram, the same buckets. This applies to every NewShared* constructor.
 func NewSharedCounterVec(reg Registerer, name string) (*CounterVec, error) {
 	m, labels, err := sharedEntry(name, obsregistry.Counter)
 	if err != nil {
 		return nil, err
 	}
 	c := prometheus.NewCounterVec(prometheus.CounterOpts{Name: m.Name, Help: m.Help, ConstLabels: labels}, m.Labels)
-	return registered(reg, c)
+	return registeredShared(reg, c)
 }
 
 // NewSharedGaugeVec is NewSharedCounterVec for registry gauges (e.g. platform_queue_depth).
@@ -185,7 +201,7 @@ func NewSharedGaugeVec(reg Registerer, name string) (*GaugeVec, error) {
 		return nil, err
 	}
 	g := prometheus.NewGaugeVec(prometheus.GaugeOpts{Name: m.Name, Help: m.Help, ConstLabels: labels}, m.Labels)
-	return registered(reg, g)
+	return registeredShared(reg, g)
 }
 
 // NewSharedHistogramVec is NewSharedCounterVec for registry histograms (e.g.
@@ -196,10 +212,20 @@ func NewSharedHistogramVec(reg Registerer, name string) (*HistogramVec, error) {
 	if err != nil {
 		return nil, err
 	}
+	buckets := obsregistry.Default().Buckets(m.Buckets)
 	h := prometheus.NewHistogramVec(prometheus.HistogramOpts{
-		Name: m.Name, Help: m.Help, Buckets: obsregistry.Default().Buckets(m.Buckets), ConstLabels: labels,
+		Name: m.Name, Help: m.Help, Buckets: buckets, ConstLabels: labels,
 	}, m.Labels)
-	return registered(reg, h)
+	got, err := registeredShared(reg, h)
+	if err != nil || got == h {
+		return got, err
+	}
+	// The registry does not compare buckets, and series of one family with
+	// different buckets cannot be aggregated.
+	if existing := bucketsOf(got, len(m.Labels)); !slices.Equal(existing, buckets) {
+		return nil, fmt.Errorf("metric %q: already registered with buckets %v, want %v", name, existing, buckets)
+	}
+	return got, nil
 }
 
 // LabeledRegisterer returns a Registerer that adds MetricsConstLabels to every
@@ -255,6 +281,66 @@ func registered[C prometheus.Collector](reg Registerer, c C) (C, error) {
 		return zero, err
 	}
 	return c, nil
+}
+
+// registeredShared is registered that reuses an identical collector. Every library
+// reporting a shared metric registers it, so only the first one can succeed.
+func registeredShared[C prometheus.Collector](reg Registerer, c C) (C, error) {
+	got, err := registered(reg, c)
+	var are prometheus.AlreadyRegisteredError
+	if errors.As(err, &are) {
+		// The registry has matched name, help and labels, but ignores label
+		// order, which WithLabelValues depends on.
+		if existing, ok := are.ExistingCollector.(C); ok && labelOrder(existing) == labelOrder(c) {
+			return existing, nil
+		}
+	}
+	return got, err
+}
+
+// labelOrder renders c's variable labels in declared order. Constant labels are
+// left out: a collector registered through LabeledRegisterer does not describe
+// the ones the wrapper adds.
+func labelOrder(c prometheus.Collector) string {
+	ch := make(chan *prometheus.Desc, 1)
+	go func() { c.Describe(ch); close(ch) }()
+	var b strings.Builder
+	for d := range ch {
+		_, labels, _ := strings.Cut(d.String(), "variableLabels: ")
+		b.WriteString(labels)
+	}
+	return b.String()
+}
+
+// bucketProbe is the label value of the series bucketsOf creates and deletes.
+const bucketProbe = "__bucket_probe__"
+
+// bucketsOf returns v's bucket upper bounds. Only a series reports them, so a
+// vector without one gets a probe series for the duration of the call.
+func bucketsOf(v *HistogramVec, labelCount int) []float64 {
+	ch := make(chan prometheus.Metric)
+	go func() { v.Collect(ch); close(ch) }()
+	var series prometheus.Metric
+	for m := range ch {
+		series = m
+	}
+	if series == nil {
+		probe := slices.Repeat([]string{bucketProbe}, labelCount)
+		series, _ = v.WithLabelValues(probe...).(prometheus.Metric)
+		defer v.DeleteLabelValues(probe...)
+	}
+	var out dto.Metric
+	if series == nil || series.Write(&out) != nil {
+		return nil
+	}
+	var bounds []float64
+	for _, b := range out.GetHistogram().GetBucket() {
+		// A series with an exemplar above the last bound reports +Inf too.
+		if !math.IsInf(b.GetUpperBound(), 1) {
+			bounds = append(bounds, b.GetUpperBound())
+		}
+	}
+	return bounds
 }
 
 func registerer(reg Registerer) Registerer {

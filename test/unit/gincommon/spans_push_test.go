@@ -3,8 +3,11 @@ package gincommon_test
 import (
 	"context"
 	"errors"
+	"github.com/prometheus/client_golang/prometheus"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -109,6 +112,25 @@ func TestPushMetrics(t *testing.T) {
 	defer bad.Close()
 	if err := gincommon.PushMetrics(context.Background(), gincommon.PushConfig{URL: bad.URL, Job: "j"}); err == nil {
 		t.Fatal("a 500 from the gateway must be an error")
+	}
+}
+
+func TestPushAddMetrics(t *testing.T) {
+	var method, body string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		method, body = r.Method, string(b)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+	reg := gincommon.NewMetricsRegistry()
+	reg.MustRegister(prometheus.NewCounter(prometheus.CounterOpts{Name: "only_this_total", Help: "h"}))
+	cfg := gincommon.PushConfig{URL: srv.URL, Job: "j", Gatherer: reg}
+	if err := gincommon.PushAddMetrics(context.Background(), cfg); err != nil {
+		t.Fatal(err)
+	}
+	if method != http.MethodPost || !strings.Contains(body, "only_this_total") || strings.Contains(body, "go_goroutines") {
+		t.Errorf("%s %q", method, body)
 	}
 }
 

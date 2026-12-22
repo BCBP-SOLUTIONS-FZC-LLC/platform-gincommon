@@ -30,7 +30,7 @@ From v2.0.0, every HTTP error that gincommon writes, and every error a handler r
 | `title` | yes | The type's fixed title. It never varies per occurrence |
 | `status` | yes | The response status |
 | `detail` | no | A sentence the service wrote. It is absent on `internal-error`: the builder drops it even when one was set |
-| `instance` | yes | The request path (`URL.Path`). The query string is never included, because it may carry tokens |
+| `instance` | yes | The escaped request path, as received (`URL.EscapedPath()`). The query string is never included, because it may carry tokens |
 | `traceId` | yes | See [Trace correlation](#trace-correlation) |
 | `errorCode` | yes | Upper snake case, stable. The type's default unless refined |
 | `tenantId` | no | Only for a request with a **verified** tenant context (after `ContextMiddleware` built the `RequestContext`). It is never on a 401 |
@@ -175,7 +175,9 @@ The status codes are the same as in v1.x. Only the body and the content type cha
 - **Body errors** through `ShouldBindJSON` / `BindingError` / `c.Error(err).SetType(gin.ErrorTypeBind)`:
   - an empty body is `The request body is empty.`
   - malformed JSON is `The request body is not valid JSON.`
-  - `gincommon.StrictShouldBindJSON` also refuses unknown fields (`{"field":"skuu","message":"is not a known field"}`, sorted, at most 20) and data after the JSON value (fixed detail)
+  - a body whose top-level value has the wrong type is `The request body must be an object.` (or `an array.`) from `ShouldBindJSON`, `ShouldBind` and the strict bindings; `BindingError` and `c.Error` do not know the target type and keep `not valid JSON`
+  - `gincommon.StrictShouldBindJSON` also refuses unknown fields (`{"field":"skuu","message":"is not a known field"}`, sorted, at most 20) and data after the JSON value (fixed detail). Names match ignoring letter case unless `StrictShouldBindJSONWith(c, &req, gincommon.StrictOptions{ExactFieldNames: true})`
+  - client-chosen names in a field path (unknown fields, map keys) are cut to 64 characters (`StrictOptions.MaxFieldNameLength` changes it), and a whole path to four times that
 - a JSON type mismatch is a `validationErrors` entry such as `{"field":"title","message":"must be a string"}`
   - any other binding failure is `The request could not be bound.`
   - an `http.MaxBytesReader` overflow is 413.
@@ -202,6 +204,8 @@ Each problem is logged once, at **WARN**, as `problem response`, with exactly th
 - `errorCode`
 - `service` (`Config.ServiceName`)
 - `tenantId` (only when verified)
+
+A classified 5xx that has a cause (`WithCause`) also carries `error_type` and `error_chain`: the Go types along the chain, never the cause's text.
 
 These are the names and the level platform-pgcommon-py uses. The entry never contains the detail, the instance, headers, tokens or the identity beyond the verified tenant. `PanicRecoveryMiddleware` logs panics with their stack at ERROR, and `RequirePermissionWithLogger` logs `Authorizer` errors. The problem line is suppressed when `Config.Logger` is nil, and a logger that panics is ignored, because the response has already been sent.
 

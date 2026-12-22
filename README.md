@@ -59,7 +59,7 @@ Five public packages and one CLI. Source of truth: `go doc ./pkg/<name>`; the ta
 | Outbound | `PropagateHeaders(c, req)`, `PropagateIdentityHeaders(c, req)`, `InjectTraceContext(ctx, header)` | Trace + request ID to any destination; identity only to trusted internal services |
 | Errors | `AbortWithProblem(c, err)`, `ClassifyError(err)`, `BindingError(err)`, `ShouldBindJSON(c, obj)`, `ShouldBind(c, obj)` | RFC 9457 problems; `c.Error(err)` + `return` is rendered by the global error handler in `ObservabilityMiddlewares` |
 | Tracing | `InitTracingWithConfig(TracingConfig)`, `InitTracing`, `EnsureTracing`, `InitTracingFromEnv`, `Shutdown(logger)`, `NewTracer`, `NoopTracer`, `NewSpanTracer`, `SpanTraceID`, `RecordSpanError`, `StartSpan` + `WithSpanKind`/`WithSpanLink`/`WithSpanAttribute`, `SpanRef`/`SpanRefFromContext`, `Tracer`/`Span` | Tracing outside handlers with no OpenTelemetry import; `NewSpanTracer` is pgcommon's `Config.Tracer` hook; `StartSpan` starts a consumer/producer/client span with links and attributes, `SpanRefFromContext` reads the current trace and span ids |
-| Metrics | `MetricsHandler()`, `MetricsGatherer()`, `MetricsRegisterer()`, `MetricsConstLabels()`, `LabeledRegisterer(reg)`, `NewShared{Counter,Gauge,Histogram}Vec(reg, name)`, `New{CounterVec,Counter,GaugeVec,Gauge,HistogramVec}` + type aliases, `PushMetrics(ctx, PushConfig)` | Tier 1/2 from the registry; Tier 3 validated; no Prometheus import. `PushMetrics` pushes the gathered metrics to a Pushgateway from a short-lived job (CronJob); a push **replaces** the whole group |
+| Metrics | `MetricsHandler()`, `MetricsGatherer()`, `MetricsRegisterer()`, `MetricsConstLabels()`, `LabeledRegisterer(reg)`, `NewShared{Counter,Gauge,Histogram}Vec(reg, name)`, `New{CounterVec,Counter,GaugeVec,Gauge,HistogramVec}` + type aliases, `PushMetrics(ctx, PushConfig)`, `PushAddMetrics(ctx, PushConfig)`, `NewMetricsRegistry()` | Tier 1/2 from the registry; Tier 3 validated; no Prometheus import. `PushMetrics` pushes the gathered metrics to a Pushgateway from a short-lived job (CronJob); a push **replaces** the whole group. `PushAddMetrics` uses POST and replaces only the pushed metric names; `PushConfig.Gatherer` chooses what is pushed |
 | Logging | `Logger` | The structured-logging port `Config.Logger` takes |
 
 ### `pkg/problem` — RFC 9457 Problem Details (stdlib only)
@@ -95,7 +95,7 @@ Five public packages and one CLI. Source of truth: `go doc ./pkg/<name>`; the ta
 | `Default()`, `Parse(data)`, `ServicePrefix(domain, service)` | The embedded registry; a registry document; the `<domain>_<service>_` Tier 3 prefix |
 | `Validate(gatherer, opts)`, `ValidateText(r, opts)` | Check emitted metrics: namespace, naming, suffixes, required labels, registry compliance, label vocabulary, cardinality (text and OpenMetrics input) |
 | `metricslint check [-url U \| files] [-strict] [-allow-proposed-owner list]` | Validate a scrape or exposition files |
-| `metricslint refs <paths>` | Find legacy/unregistered metric names in dashboards, rules, SLOs, HPA manifests |
+| `metricslint refs <paths>` | Find legacy/unregistered metric names in dashboards, rules, SLOs, HPA manifests; report directories with no rules (`-require-rules` fails) |
 | `metricslint registry` / `inventory` | Self-check a registry document / render `metric-registry.md` |
 
 Exit codes: `0` clean, `1` findings, `2` usage or I/O error. Release builds attach `metricslint` binaries for linux/darwin amd64+arm64 and windows amd64.
@@ -556,7 +556,7 @@ hmac, err := gincommon.NewCounterVec(nil, "iam_event_consumer_hmac_failures_tota
 metricsMux.Handle("/metrics", gincommon.MetricsHandler())
 ```
 
-Call constructors **after** the middleware/interceptor constructor ran (before it they return an error rather than registering label-less collectors). A new shared (`platform_*` or `<domain>_*`) metric is a **registry change first** — add the entry with `"status": "proposed"` here, then build it with `NewShared*`.
+Call constructors **after** the middleware/interceptor constructor ran (before it they return an error rather than registering label-less collectors). A new shared (`platform_*` or `<domain>_*`) metric is a **registry change first** — add the entry with `"status": "proposed"` here, then build it with `NewShared*`. `NewShared*` returns the collector already registered when another library registered the same definition.
 
 ### 7. Tracing and logging outside handlers
 

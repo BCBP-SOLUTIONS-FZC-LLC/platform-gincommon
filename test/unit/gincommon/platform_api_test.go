@@ -95,24 +95,13 @@ func TestSharedConstructors_Errors(t *testing.T) {
 			t.Errorf("err = %v, want %q", err, tc.want)
 		}
 	}
-	// Duplicate registration surfaces the registerer's error.
-	if _, err := gincommon.NewSharedGaugeVec(nil, "platform_dlq_depth"); err != nil {
+	// A repeat returns the collector already registered (see consumer_requests_test.go).
+	first, err := gincommon.NewSharedCounterVec(nil, "platform_retry_total")
+	if err != nil {
 		t.Fatal(err)
 	}
-	if g, err := gincommon.NewSharedGaugeVec(nil, "platform_dlq_depth"); err == nil || g != nil {
-		t.Errorf("duplicate: %v, %v", g, err)
-	}
-	if _, err := gincommon.NewSharedCounterVec(nil, "platform_retry_total"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := gincommon.NewSharedCounterVec(nil, "platform_retry_total"); err == nil {
-		t.Error("want duplicate-registration error")
-	}
-	if _, err := gincommon.NewSharedHistogramVec(nil, "platform_event_propagation_seconds"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := gincommon.NewSharedHistogramVec(nil, "platform_event_propagation_seconds"); err == nil {
-		t.Error("want duplicate-registration error")
+	if again, err := gincommon.NewSharedCounterVec(nil, "platform_retry_total"); err != nil || again != first {
+		t.Errorf("repeat: %p, %v; want %p", again, err, first)
 	}
 }
 

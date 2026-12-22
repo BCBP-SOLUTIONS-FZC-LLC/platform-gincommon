@@ -113,6 +113,25 @@ func TestRun_CustomRegistry(t *testing.T) {
 	}
 }
 
+func TestRun_RefsRequireRules(t *testing.T) {
+	rules, empty, dash := t.TempDir(), t.TempDir(), t.TempDir()
+	writeFile(t, rules, "chart/templates/r.yaml", "{{- if .Values.alerts }}\nkind: PrometheusRule\nspec:\n  groups:\n    - name: a\n      rules:\n        - alert: X\n          expr: platform_retry_total > 0\n{{- end }}\n")
+	writeFile(t, dash, "d.json", `{"expr":"platform_retry_total"}`)
+
+	if code, out, _ := run(t, "", "refs", "-require-rules", rules); code != 0 || strings.Contains(out, "no alerting") {
+		t.Errorf("rules: %d %s", code, out)
+	}
+	for _, dir := range []string{empty, dash} {
+		code, out, _ := run(t, "", "refs", dir)
+		if code != 0 || !strings.Contains(out, "no alerting or recording rules found") {
+			t.Errorf("note: %d %s", code, out)
+		}
+		if code, _, _ := run(t, "", "refs", "-require-rules", rules, dir); code != 1 {
+			t.Errorf("-require-rules %s: %d", dir, code)
+		}
+	}
+}
+
 func TestRun_Refs(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "dash/board.json", `{"expr": "sum(rate(http_requests_total[5m]))"}`)
@@ -240,5 +259,18 @@ func TestRun_CheckOutputWriteFailure(t *testing.T) {
 	code := obsregistry.Run([]string{"check"}, strings.NewReader(in), failingWriter{}, &errOut)
 	if code != 2 || !strings.Contains(errOut.String(), "broken pipe") {
 		t.Fatalf("code %d, stderr %q; want 2 and the write error", code, errOut.String())
+	}
+}
+
+// Recording rules and JSON rule documents count; a file argument is never reported.
+func TestRun_RefsRuleForms(t *testing.T) {
+	rec, js := t.TempDir(), t.TempDir()
+	writeFile(t, rec, "r.rules", "groups:\n  - rules:\n      - record: a:b\n        expr: platform_retry_total\n")
+	writeFile(t, js, "r.json", "{\n  \"alert\": \"X\",\n  \"expr\": \"platform_retry_total\"\n}\n")
+	file := writeFile(t, t.TempDir(), "d.json", `{"expr":"platform_retry_total"}`)
+	for _, path := range []string{rec, js, file} {
+		if code, out, _ := run(t, "", "refs", "-require-rules", path); code != 0 || strings.Contains(out, "no alerting") {
+			t.Errorf("%s: %d %s", path, code, out)
+		}
 	}
 }
