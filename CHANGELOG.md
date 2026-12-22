@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> **Versioning:** proposed as MINOR (v2.13.0). New API is additive; four behaviours change (marked below).
+## [2.13.0] - 2026-12-22
+
+> **Versioning:** a MINOR release on the /v2 module path. New API is additive; the changes marked **Behaviour** below alter what a service observes, so read them before upgrading.
 
 ### Added
 
