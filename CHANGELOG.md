@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Behaviour:** `StrictShouldBindJSON` and `StrictShouldBindJSONWith` check field names when the body holds a number too large for a 64-bit float (such as `1e400`). The check was skipped, so unknown names, and with `ExactFieldNames` names in another letter case, were accepted.
+- **Behaviour:** `StrictShouldBindJSON` and `StrictShouldBindJSONWith` refuse a member name repeated within one object, at any depth (400, one `validationErrors` entry per path, message `appears more than once`, sorted, at most 20). Such a body was accepted, and only the last occurrence had its names checked although all of them were bound.
+
 ## [2.13.0] - 2026-12-22
 
 > **Versioning:** a MINOR release on the /v2 module path. New API is additive; the changes marked **Behaviour** below alter what a service observes, so read them before upgrading.

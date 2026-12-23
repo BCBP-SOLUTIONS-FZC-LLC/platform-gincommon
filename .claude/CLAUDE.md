@@ -84,7 +84,7 @@ internal/
 - `ProtectedMiddlewares(Config)` — auth validation + context building only
 - `TimeoutMiddleware(duration)` — per-request context deadline; zero/negative is a no-op; only `DeadlineExceeded` (not client cancel) writes 503; does not interrupt the handler goroutine. Prefer `Config.RequestTimeout`; if used directly, register it **after** `ObservabilityMiddlewares`
 - `HealthHandler()` — returns 200 `{"status":"ok"}`; register before `ProtectedMiddlewares` (no auth)
-- `AbortWithProblem(c, err)`, `ClassifyError(err)`, `BindingError(err)`, `ShouldBindJSON(c, obj)`, `StrictShouldBindJSON(c, obj)` (also refuses unknown fields and trailing data), `StrictShouldBindJSONWith(c, obj, StrictOptions{ExactFieldNames, MaxFieldNameLength})`, `ShouldBind(c, obj)` — RFC 9457 errors. Handlers `c.Error(err)` + `return` (rendered by the global error handler) or `AbortWithProblem`. `ErrorResponse` was removed in v2.0.0
+- `AbortWithProblem(c, err)`, `ClassifyError(err)`, `BindingError(err)`, `ShouldBindJSON(c, obj)`, `StrictShouldBindJSON(c, obj)` (also refuses unknown fields, duplicate member names and trailing data), `StrictShouldBindJSONWith(c, obj, StrictOptions{ExactFieldNames, MaxFieldNameLength})`, `ShouldBind(c, obj)` — RFC 9457 errors. Handlers `c.Error(err)` + `return` (rendered by the global error handler) or `AbortWithProblem`. `ErrorResponse` was removed in v2.0.0
 - `PropagateHeaders(c, req)` — injects `traceparent`/`tracestate` and `x-request-id` only; safe for any destination
 - `PropagateIdentityHeaders(c, req)` — additionally sends `x-user-id`/`x-tenant-id`/`x-tenant-roles` and baggage; trusted internal services only
 - `RequirePermission(action, resource, auth)` — per-route RBAC, no logging
