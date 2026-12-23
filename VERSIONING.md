@@ -32,6 +32,7 @@ Import **`pkg/gincommon`** and **`pkg/grpccommon`** only. Do not import `interna
 ### Recorded exceptions
 
 - **`v1.4.0` ships breaking changes as a MINOR release.** It requires `Config.Domain` (or `OBSERVABILITY_DOMAIN`) and panics at startup without it, removes the pre-standard metric names, changes the `Authorizer` interface to `Authorize(ctx, *RequestContext, action, resource)`, stops `PropagateHeaders` from forwarding identity headers, and reorders the gRPC `Full*` chains. These would normally require `v2.0.0` with a `/v2` module path. The platform team chose a MINOR release because no consumer of `v1.x` had been deployed to any environment, and every consuming service is upgraded to `v1.4.0` in lockstep. Do **not** let `go get -u` pull `v1.4.0` into a service without following the migration steps in `CHANGELOG.md` (`[1.4.0]`) and `docs/observability/migration.md`. Later `v1.x` releases follow the guarantees above again.
+- **`v2.13.1` changes behaviour in a PATCH release.** `StrictShouldBindJSON` and `StrictShouldBindJSONWith` refuse bodies that `v2.13.0` accepted: a repeated member name, and unknown names in a body holding a number too large for a 64-bit float. Refusing them is what a strict binding is for, so this is treated as a bug fix.
 
 ## Supported releases
 
