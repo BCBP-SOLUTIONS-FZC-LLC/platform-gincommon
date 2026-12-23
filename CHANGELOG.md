@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.13.1] - 2026-12-24
+
+> **Versioning:** a PATCH release on the `/v2` module path: fixes only, in the strict JSON bindings. They close gaps in what was meant to be refused, so **some bodies accepted by v2.13.0 now get a 400**; read the entries marked **Behaviour** before upgrading. The registry is unchanged.
+
 ### Fixed
 
 - **Behaviour:** `StrictShouldBindJSON` and `StrictShouldBindJSONWith` check field names when the body holds a number too large for a 64-bit float (such as `1e400`). The check was skipped, so unknown names, and with `ExactFieldNames` names in another letter case, were accepted.
