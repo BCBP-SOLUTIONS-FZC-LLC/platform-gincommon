@@ -26,6 +26,9 @@ const (
 	DetailTrailingData = "The request body has data after the JSON value."
 	// MessageUnknownField is the fixed message of an unknown field in a strict JSON body.
 	MessageUnknownField = "is not a known field"
+	// MessageDuplicateField is the fixed message of a member name repeated within
+	// one object of a strict JSON body.
+	MessageDuplicateField = "appears more than once"
 	// DetailNotObject and DetailNotArray are the fixed details of a JSON body
 	// whose top-level value has the wrong type.
 	DetailNotObject = "The request body must be an object."

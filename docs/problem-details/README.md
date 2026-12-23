@@ -176,7 +176,7 @@ The status codes are the same as in v1.x. Only the body and the content type cha
   - an empty body is `The request body is empty.`
   - malformed JSON is `The request body is not valid JSON.`
   - a body whose top-level value has the wrong type is `The request body must be an object.` (or `an array.`) from `ShouldBindJSON`, `ShouldBind` and the strict bindings; `BindingError` and `c.Error` do not know the target type and keep `not valid JSON`
-  - `gincommon.StrictShouldBindJSON` also refuses unknown fields (`{"field":"skuu","message":"is not a known field"}`, sorted, at most 20) and data after the JSON value (fixed detail). Names match ignoring letter case unless `StrictShouldBindJSONWith(c, &req, gincommon.StrictOptions{ExactFieldNames: true})`
+  - `gincommon.StrictShouldBindJSON` also refuses unknown fields (`{"field":"skuu","message":"is not a known field"}`, sorted, at most 20) data after the JSON value (fixed detail), and a member name repeated within one object, at any depth (`{"field":"title","message":"appears more than once"}`, sorted, at most 20; reported before unknown fields). Names match ignoring letter case unless `StrictShouldBindJSONWith(c, &req, gincommon.StrictOptions{ExactFieldNames: true})`
   - client-chosen names in a field path (unknown fields, map keys) are cut to 64 characters (`StrictOptions.MaxFieldNameLength` changes it), and a whole path to four times that
 - a JSON type mismatch is a `validationErrors` entry such as `{"field":"title","message":"must be a string"}`
   - any other binding failure is `The request could not be bound.`

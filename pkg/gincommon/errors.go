@@ -78,14 +78,17 @@ func ShouldBindJSON(c *gin.Context, obj any) error {
 	return nil
 }
 
-// StrictShouldBindJSON is ShouldBindJSON that also refuses unknown fields and data
-// after the JSON value, so a misspelt field is not silently dropped. Unknown fields
-// are a 400 validation-failed with one validationErrors entry each (JSON path,
-// message "is not a known field"; sorted, at most 20); trailing data is a 400 with
-// the fixed detail "The request body has data after the JSON value.". Everything
-// else is as ShouldBindJSON. Letter case is ignored when matching names (see
-// StrictShouldBindJSONWith), and an echoed name is cut to 64 characters. Fields of types with custom (JSON or text)
-// unmarshalling are not inspected.
+// StrictShouldBindJSON is ShouldBindJSON that also refuses unknown fields,
+// repeated member names and data after the JSON value, so a misspelt or repeated
+// field is not silently dropped. Unknown fields are a 400 validation-failed with
+// one validationErrors entry each (JSON path, message "is not a known field";
+// sorted, at most 20). A name repeated within one object, at any depth, is
+// reported the same way with "appears more than once", before unknown fields.
+// Trailing data is a 400 with the fixed detail "The request body has data after
+// the JSON value.". Everything else is as ShouldBindJSON. Letter case is ignored
+// when matching names to fields (see StrictShouldBindJSONWith), and an echoed name
+// is cut to 64 characters. Fields of types with custom (JSON or text)
+// unmarshalling are not inspected for unknown names.
 func StrictShouldBindJSON(c *gin.Context, obj any) error {
 	return middleware.StrictBindJSON(c, obj)
 }
