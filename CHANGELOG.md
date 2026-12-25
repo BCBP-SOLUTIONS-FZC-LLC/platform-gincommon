@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Registry: nine `platform_token_issuer_*` metrics of the platform token issuer (`approved`), the labels `grant` (`system`, `exchange`) and `result` (`ok`, `error`), and the bucket preset `token_request`. No Go API changes.
+
+  These names carry a service name, which naming rule 1 of the standard forbids for `platform_*` metrics. Observability governance approved them on 2026-12-26, with that exception, so that the service keeps its names.
+
 ## [2.13.1] - 2026-12-24
 
 > **Versioning:** a PATCH release on the `/v2` module path: fixes only, in the strict JSON bindings. They close gaps in what was meant to be refused, so **some bodies accepted by v2.13.0 now get a 400**; read the entries marked **Behaviour** before upgrading. The registry is unchanged.
