@@ -210,6 +210,18 @@
       120,
       180,
       300
+    ],
+    "token_request": [
+      0.005,
+      0.01,
+      0.025,
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1,
+      2.5,
+      5
     ]
   },
   "labels": {
@@ -469,6 +481,22 @@
         "cls",
         "ttfb",
         "fcp"
+      ],
+      "cardinality": "fixed"
+    },
+    "grant": {
+      "description": "Which kind of token request.",
+      "values": [
+        "system",
+        "exchange"
+      ],
+      "cardinality": "fixed"
+    },
+    "result": {
+      "description": "Whether an internal read succeeded.",
+      "values": [
+        "ok",
+        "error"
       ],
       "cardinality": "fixed"
     }
@@ -3093,6 +3121,166 @@
       "cardinality": "source (4) × mfe (≤100).",
       "governance_notes": "New platform_* name (Registry Ratification Requirement). Requests the new label mfe. Decision for governance: the existing source label is described as 'origin system of a change or event'; this metric uses it for the capture point of an error. If governance holds that to be a different meaning, the alternative is a new label capture with the same four values. Ratified by observability governance (names, labels, label values and bucket presets; approval relayed on 2026-12-18): promoted from proposed.",
       "owner": "platform-reactcommon"
+    },
+    {
+      "name": "platform_token_issuer_token_requests_total",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "counter",
+      "status": "approved",
+      "help": "One per token request. success: issued; failure: refused; error: the issuer could not decide.",
+      "labels": [
+        "grant",
+        "outcome",
+        "reason"
+      ],
+      "label_values": {
+        "grant": [
+          "system",
+          "exchange"
+        ],
+        "outcome": [
+          "success",
+          "failure",
+          "error"
+        ],
+        "reason": [
+          "none",
+          "invalid_request",
+          "invalid_subject_token",
+          "caller_not_allowed",
+          "audience_not_allowed",
+          "scope_not_allowed",
+          "tenant_unknown",
+          "tenant_inactive",
+          "not_a_member",
+          "rate_limit_exceeded",
+          "temporarily_unavailable"
+        ]
+      },
+      "aggregation": "Error ratio: sum(rate(platform_token_issuer_token_requests_total{outcome=\"error\"}[5m])) / sum(rate(platform_token_issuer_token_requests_total[5m])).",
+      "cardinality": "grant (2) x outcome (3) x reason (11).",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_token_request_seconds",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "histogram",
+      "status": "approved",
+      "help": "Time to answer a token request.",
+      "labels": [
+        "grant",
+        "outcome"
+      ],
+      "unit": "seconds",
+      "buckets": "token_request",
+      "label_values": {
+        "grant": [
+          "system",
+          "exchange"
+        ],
+        "outcome": [
+          "success",
+          "failure",
+          "error"
+        ]
+      },
+      "aggregation": "p99: histogram_quantile(0.99, sum by (le) (rate(platform_token_issuer_token_request_seconds_bucket[10m]))).",
+      "cardinality": "grant (2) x outcome (3) x 10 buckets.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_cancelled_exception_tokens_total",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "counter",
+      "status": "approved",
+      "help": "Tokens issued under a cancelled-tenant exception.",
+      "labels": [],
+      "aggregation": "sum(increase(...[10m])) across replicas.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_key_refresh_total",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "counter",
+      "status": "approved",
+      "help": "Reads of the signing key from OpenBao.",
+      "labels": [
+        "result"
+      ],
+      "label_values": {
+        "result": [
+          "ok",
+          "error"
+        ]
+      },
+      "aggregation": "sum by (result) (increase(...[5m])).",
+      "cardinality": "result (2).",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_signing_key_age_seconds",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "gauge",
+      "status": "approved",
+      "help": "Age of the key version now signing.",
+      "labels": [],
+      "aggregation": "max across replicas.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_rate_limit_replicas",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "gauge",
+      "status": "approved",
+      "help": "Replicas sharing each caller's rate limit.",
+      "labels": [],
+      "aggregation": "Per replica; do not sum.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_ledger_bytes",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "gauge",
+      "status": "approved",
+      "help": "Size of the issuance ledger on disk.",
+      "labels": [],
+      "aggregation": "max across replicas: all read one table.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_exception_events_oldest_age_seconds",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "gauge",
+      "status": "approved",
+      "help": "Age of the oldest exception change not yet forwarded.",
+      "labels": [],
+      "aggregation": "max across replicas.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
+    },
+    {
+      "name": "platform_token_issuer_exception_deny_cleared",
+      "tier": "platform",
+      "owner": "platform-token-issuer",
+      "type": "gauge",
+      "status": "approved",
+      "help": "1 while the central emergency deny is clear, so exceptions can apply.",
+      "labels": [],
+      "aggregation": "max across replicas.",
+      "cardinality": "One series per instance.",
+      "governance_notes": "Owned by platform-token-issuer. Emitted by one service only. Ratified by observability governance (approval relayed on 2026-12-26), including an exception to naming rule 1 (no service name in a platform_* metric), so that the service keeps its existing names: promoted from proposed."
     }
   ]
 }

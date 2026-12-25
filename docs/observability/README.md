@@ -170,6 +170,8 @@ Everything with `status: proposed` in [`metric-registry.md`](metric-registry.md)
 - **Byte-size histograms** (`platform_*_size_bytes`). Rule 5 says histograms end in `_seconds`. The registry allows `_bytes` only for entries with `unit: bytes` and flags this as a deliberate exception. Governance should confirm it, or decide to drop payload histograms. The gincommon-owned `payload_size` preset runs from 128 B to 4 MiB (the gRPC default maximum message size) with a 16 MiB tail; HTTP requests of unknown length (chunked uploads) are not observed in `platform_http_request_size_bytes`, so its `_count` can be lower than `platform_http_requests_total`.
 - **The vocabularies:** the domain list (in particular the `tender_management` spelling), the environment values, and the `outcome` enum.
 
+**Ratified exception to naming rule 1.** The nine `platform_token_issuer_*` metrics (owner `platform-token-issuer`, with the labels `grant` and `result` and the preset `token_request`) are `approved` (2026-12-26) although one service emits them and their names carry its name. By the decision tree they would be `iam_platform_token_issuer_*`; governance let the service keep its names. This is not a precedent for other services.
+
 The five canonical messaging metrics (`platform_messages_received_total`, `platform_messages_processed_total`, `platform_messages_failed_total`, `platform_retry_total`, `platform_dlq_messages_total`) are registered as `approved`, as given in the standard.
 
 ## SLOs
