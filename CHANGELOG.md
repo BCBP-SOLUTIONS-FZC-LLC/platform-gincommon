@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.14.0] - 2026-12-26
+
+> **Versioning:** a MINOR release on the `/v2` module path: additive only (registry entries for the platform token issuer). No Go API changes, and nothing changes for existing services.
+
 ### Added
 
 - Registry: nine `platform_token_issuer_*` metrics of the platform token issuer (`approved`), the labels `grant` (`system`, `exchange`) and `result` (`ok`, `error`), and the bucket preset `token_request`. No Go API changes.
